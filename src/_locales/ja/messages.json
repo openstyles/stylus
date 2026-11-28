@@ -1085,6 +1085,12 @@
   "paginationTotal": {
     "message": "総ページ数"
   },
+  "panelAutoHide": {
+    "message": "パネルを自動的に隠す"
+  },
+  "panelAutoHideHint": {
+    "message": "1秒以上非アクティブでマウスカーソルが外れたパネルを自動的に隠します。右クリックもしくは長押しでパネルを開くと、設定とは逆の動作になります。"
+  },
   "parseUsercssError": {
     "message": "StylusはUserCSSの解析に失敗しました: "
   },
@@ -1197,6 +1203,9 @@
   },
   "saveAsTemplate": {
     "message": "テンプレートとして保存"
+  },
+  "saveViaHotkey": {
+    "message": "ホットキーで切り替えた際に保存する"
   },
   "saved": {
     "message": "保存しました"
