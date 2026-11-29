@@ -114,7 +114,7 @@ export function urlMatchSection(query, section, skipEmptyGlobal) {
   return !rrL && !ppL && !uuL && !ddL &&
     // We allow only intentionally targeted sections for own pages
     !(query.isOwnPage ??= query.url.startsWith(ownRoot)) &&
-    (!skipEmptyGlobal || styleCodeAt(section) < 0);
+    (!skipEmptyGlobal || styleCodeAt(section) >= 0);
 }
 
 /** @this {MatchQuery} */
