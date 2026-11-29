@@ -1,4 +1,4 @@
-import {k_busy, kResolve} from '@/js/consts';
+import {k_busy} from '@/js/consts';
 import {CHROME, FIREFOX} from '@/js/ua';
 import {browserWindows} from '@/js/util-webext';
 
@@ -28,6 +28,8 @@ export const uuidIndex = Object.assign(new Map(), {
   },
 });
 
+const bgPWR = Promise.withResolvers();
+
 export let WRB = __.B_CHROME ? null : __.B_FIREFOX || __.B_ANY && !!FIREFOX;
 export let WRBTest = (__.B_CHROME || __.B_ANY && CHROME) &&
   browser.permissions.contains({permissions: ['webRequestBlocking']}).then(res => {
@@ -37,11 +39,9 @@ export let WRBTest = (__.B_CHROME || __.B_ANY && CHROME) &&
   });
 
 /** Minimal init for a wake-up event */
-export let bgPreInit = [];
+export let bgPreInit = [WRBTest];
 export let bgInit = [];
-export let bgBusy = global[k_busy] = (_ =>
-  Object.assign(new Promise(cb => (_ = cb)), {[kResolve]: _})
-)();
+export let bgBusy = global[k_busy] = bgPWR.promise;
 
 export let isVivaldi, vivaldiTest;
 if ((__.B_CHROME || __.B_ANY && CHROME) && browserWindows) {
@@ -52,12 +52,6 @@ if ((__.B_CHROME || __.B_ANY && CHROME) && browserWindows) {
   isVivaldi = false;
 }
 
-bgPreInit.push(WRBTest);
-bgBusy.then(() => {
-  bgBusy = bgPreInit = bgInit = null;
-  delete global[k_busy];
-});
-
 if (__.DEBUG) {
   global._bgPreInit = bgPreInit;
   global._bgInit = bgInit;
@@ -66,4 +60,18 @@ if (__.DEBUG) {
     for (const a of args) if (a && typeof a === 'object') a._stack = stack;
     return [].push.apply(bgPreInit, args);
   };
+}
+
+export async function start() {
+  const numPreInit = bgPreInit.length;
+  await Promise.all(bgPreInit);
+  await Promise.all(bgPreInit.slice(numPreInit)); // added by an event listener on wake-up
+  for (let i = 0, v; i < bgInit.length; i++)
+    if (typeof (v = bgInit[i]) === 'function') bgInit[i] = v();
+  const bgInitPromise = Promise.all(bgInit);
+  bgPreInit = bgInit = null;
+  await bgInitPromise;
+  bgPWR.resolve();
+  bgBusy = null;
+  delete global[k_busy];
 }

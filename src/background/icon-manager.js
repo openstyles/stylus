@@ -60,10 +60,8 @@ onSchemeChange.add(() => {
 export async function refreshIconsWhenReady() {
   if (!browserAction)
     return;
-  if (bgBusy) {
-    bgInit[bgInit.indexOf(initIcons)] = 0;
-    await bgBusy;
-  }
+  if (bgInit) bgInit[bgInit.indexOf(initIcons)] = 0;
+  if (bgBusy) await bgBusy;
   initIcons(true);
 }
 
