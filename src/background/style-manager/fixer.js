@@ -1,6 +1,9 @@
 import * as URLS from '@/js/urls';
-import {isEmptyObj, sleep} from '@/js/util';
+import {deepEqual, isEmptyObj, NOP, sleep} from '@/js/util';
+import {bgBusy} from '../common';
+import {db} from '../db';
 import * as syncMan from '../sync-manager';
+import {buildCode} from '../usercss-manager';
 import {save} from '.';
 import {updateSections} from './cache';
 import {broadcastStyleUpdated, styleMap, storeInMap} from './util';
@@ -78,6 +81,27 @@ export function fixKnownProblems(style, revive) {
     delete style.installationUrl;
   }
   return res && style;
+}
+
+export async function fixUrlPrefixInLess() {
+  const toWrite = [];
+  const rx = /\burl-prefix\(\s*[^'")]/i;
+  for (const style of styleMap.values()) {
+    let secs;
+    if (style.usercssData?.preprocessor === 'less'
+    && rx.test(style.sourceCode)
+    && (secs = style.sections, await buildCode(style, style).catch(NOP))
+    && !deepEqual(secs, style.sections)) {
+      toWrite.push(style);
+    }
+  }
+  if (toWrite.length) {
+    const writing = db.putMany(toWrite);
+    if (!bgBusy) {
+      await writing;
+      for (const s of toWrite) onSaved(s, 'fix', s.id);
+    }
+  }
 }
 
 export function fixRevision(style) {

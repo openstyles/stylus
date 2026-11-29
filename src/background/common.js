@@ -40,7 +40,10 @@ export let WRBTest = (__.B_CHROME || __.B_ANY && CHROME) &&
 
 /** Minimal init for a wake-up event */
 export let bgPreInit = [WRBTest];
+/** loading styles, tabs */
 export let bgInit = [];
+/** post-processing styles */
+export let bgInitFinalize = [];
 export let bgBusy = global[k_busy] = bgPWR.promise;
 
 export let isVivaldi, vivaldiTest;
@@ -66,11 +69,13 @@ export async function start() {
   const numPreInit = bgPreInit.length;
   await Promise.all(bgPreInit);
   await Promise.all(bgPreInit.slice(numPreInit)); // added by an event listener on wake-up
-  for (let i = 0, v; i < bgInit.length; i++)
-    if (typeof (v = bgInit[i]) === 'function') bgInit[i] = v();
-  const bgInitPromise = Promise.all(bgInit);
+  const runFunc = v => typeof v === 'function' ? v() : v;
+  let p = Promise.all(bgInit.map(runFunc));
   bgPreInit = bgInit = null;
-  await bgInitPromise;
+  await p;
+  p = Promise.all(bgInitFinalize.map(runFunc));
+  bgInitFinalize = null;
+  await p;
   bgPWR.resolve();
   bgBusy = null;
   delete global[k_busy];
