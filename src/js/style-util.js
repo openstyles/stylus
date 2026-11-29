@@ -52,16 +52,15 @@ export const styleToCss = style => {
   return res.join('');
 };
 
-/** @param {StyleSection} sec
+/** Intended usage: (sec.codeAt ?? styleCodeAt(sec))
+ * @param {StyleSection} sec
  * @return {number} >= 0 position of non-empty code or -1 */
 export function styleCodeAt(sec) {
-  let code;
-  let res = sec._codePos;
-  if (res != null || !(code = sec.code) && (res = -1))
-    return res;
-  res = rxEmpty.exec(code)[0].length;
-  if (res === code.length) res = -1;
-  Object.defineProperty(sec, '_codePos', {value: res, configurable: true});
+  const {code} = sec;
+  let res;
+  if (!code || (res = rxEmpty.exec(code)[0].length) === code.length)
+    res = -1;
+  Object.defineProperty(sec, 'codeAt', {value: res, configurable: true});
   return res;
 }
 

@@ -1,6 +1,10 @@
 import {styleCodeAt} from '@/js/style-util';
 import {loadParserlib, parserlib} from './util';
 
+/**
+ * @param {StyleSection[]} sections
+ * @param {{}} vars
+ */
 export default function spliceCssVars(sections, vars) {
   vars = `:root {\n${
     Object.keys(vars).map(k =>
@@ -8,7 +12,7 @@ export default function spliceCssVars(sections, vars) {
     ).join('')
   }}\n`;
   for (const section of sections) {
-    const pos = styleCodeAt(section);
+    const pos = section.codeAt ?? styleCodeAt(section);
     if (pos >= 0) spliceCssAfterGlobals(section, vars, pos);
   }
 }

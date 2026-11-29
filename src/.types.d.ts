@@ -58,7 +58,7 @@ declare interface StyleObj {
 declare interface StyleSection {
   code: string;
   /** Non-enumerable, added internally on demand */
-  _codePos?: number;
+  codeAt?: number;
   urls?: string[];
   urlPrefixes?: string[];
   domains?: string[];

@@ -388,7 +388,7 @@ async function renderTargetSites() {
   el.className = 'target';
   el.append('');
   for (const section of style.sections) {
-    if (styleCodeAt(section) < 0)
+    if ((section.codeAt ?? styleCodeAt(section)) < 0)
       continue;
     let hasTargets;
     for (let i = 0, arr, val; i < TYPES.length; i++) {

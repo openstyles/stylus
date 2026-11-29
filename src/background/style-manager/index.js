@@ -115,6 +115,7 @@ export function getByUrl(url, id, tabId, needsOvrs) {
   // FIXME: do we want to cache this? Who would like to open popup rapidly
   // or search the DB with the same URL?
   const results = [];
+  /** @type {MatchQuery} */
   const query = {url};
   const td = tabCache[tabId];
   const tabOverrides = td?.[kTabOvr];
@@ -136,6 +137,7 @@ export function getByUrl(url, id, tabId, needsOvrs) {
     const isIncluded = matching;
     let empty = true;
     let sloppy = false;
+    /** @type {StyleSection[]} */
     let arr = style.sections;
     if (!arr) { // TODO: remove when the reason is found
       arr = [];
@@ -148,7 +150,7 @@ export function getByUrl(url, id, tabId, needsOvrs) {
         continue;
       matching = true;
       sloppy ||= secMatch === 'sloppy';
-      empty &&= styleCodeAt(sec) < 0;
+      empty &&= (sec.codeAt ?? styleCodeAt(sec)) < 0;
     }
     if (matching) {
       res.empty = empty;

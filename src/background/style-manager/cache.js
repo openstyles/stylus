@@ -21,6 +21,7 @@ export function add(url, val) {
  * @param {TabCacheEntry['tabOvr']} [tabOvr]
  */
 export function create(url, cache, maybe, tabOvr) {
+  /** @type {MatchQuery} */
   const query = {url};
   for (let style of maybe || styleMap.values()) {
     let forced, id, isIncluded, v;
@@ -43,7 +44,8 @@ export function create(url, cache, maybe, tabOvr) {
     ) {
       v = [];
       for (const section of style.sections) {
-        if ((isIncluded || urlMatchSection(query, section) === true) && styleCodeAt(section) >= 0) {
+        if ((isIncluded || urlMatchSection(query, section) === true)
+        && (section.codeAt ?? styleCodeAt(section)) >= 0) {
           v.push(section.code);
         }
       }
