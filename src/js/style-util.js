@@ -16,7 +16,7 @@ export const FROM_CSS = {
  * like /* foo /* ==userstyle==. TODO: extract a simplified CSS tokenizer from csslint-mod? */
 export const RX_META1 = /\/\*!?\s*==userstyle==/gi;
 export const RX_META2 = /(==\/userstyle==\s*)?\*\//gi;
-const rxEmpty = /^(?:\s+|\/\*[^*]*(?:\*(?!\/)[^*]*)*(?:\*\/|$)|@(?:namespace|charset)[^;]+;)*/iu;
+const rxEmpty = /^(?:\s+|\/\*[^*]*(?:\*(?!\/)[^*]*)*(?:\*\/|$)|@(?:namespace|charset)[^;]+;?)*/iu;
 const rxEscape = /[\\"]/g;
 
 /**
