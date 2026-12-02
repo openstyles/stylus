@@ -125,7 +125,7 @@ export function urlMatchSection(query, section, skipEmptyGlobal) {
 
 /** @this {MatchQuery} */
 function urlMatchDomain(d) {
-  const _d = this.domain ??= tryURL(this.url).hostname;
+  const _d = this.domain ??= tryURL(this.url)?.hostname || '';
   return d === _d ||
     _d[_d.length - d.length - 1] === '.' && _d.endsWith(d);
 }

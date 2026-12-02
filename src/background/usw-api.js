@@ -35,7 +35,7 @@ function fakeUsercssHeader(style, usw) {
       user && `https://userstyles.world/user/${user}` ||
       '?'],
     'description',
-    ['@homepage', tryURL(ns).href],
+    ['@homepage', tryURL(ns)?.href],
     ['@author', user],
     'license',
   ].map((k, _) => k.map ? k[1] && k : (_ = usw[k] || style[k]) && ['@' + k, _]).filter(Boolean);

@@ -44,8 +44,8 @@ function loadStyle({style, si, theme, themeText, ...props}) {
 
 function makeNewStyleObj() {
   id = null; // resetting the non-existent id
-  const prefix = tryURL(urlParams.get('url-prefix'));
-  const name = urlParams.get('name') || prefix.hostname;
+  const prefix = tryURL(urlParams.get('url-prefix')) || {};
+  const name = urlParams.get('name') || prefix.hostname || '';
   const p = prefix.pathname || '/';
   let section;
   for (let [k, v] of urlParams)

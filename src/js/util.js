@@ -23,6 +23,9 @@ export const NOP = () => {};
 export const sleep = ms => new Promise(ms > 0 ? cb => setTimeout(cb, ms) : setTimeout);
 export const stringAsRegExpStr = s => s.replace(/[{}()[\]\\.+*?^$|]/g, '\\$&');
 export const stringAsRegExp = (s, flags) => new RegExp(stringAsRegExpStr(s), flags);
+export const tryURL = URL.parse || !__.MV3 && (url => {
+  try { if (url) return new URL(url); } catch {}
+});
 /** like stringAsRegExpStr but non-escaped "*" is replaced with ".*" */
 export const globAsRegExpStr = s => s.replace(/[{}()[\]\\.+*?^$|]/g, '\\$&')
   .replace(/(^|[^\\])\\\*/g, '$1.*')
@@ -155,13 +158,6 @@ export function tryJSONparse(jsonString) {
   try {
     if (jsonString) return JSON.parse(jsonString);
   } catch {}
-}
-
-export function tryURL(url) {
-  try {
-    if (url) return new URL(url);
-  } catch {}
-  return ''; // allows `res.prop` without checking res first
 }
 
 export function deepMerge(src, dst, mergeArrays) {

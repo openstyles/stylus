@@ -9,7 +9,7 @@ import * as prefs from '@/js/prefs';
 import * as URLS from '@/js/urls';
 import {
   clipString, debounce, isSidebar, sleep, stringAsRegExp, stringAsRegExpStr, t, tryJSONparse,
-  tryRegExp, tryURL,
+  tryRegExp,
 } from '@/js/util';
 import {tabUrl, tabUrlSupported} from '.';
 import {configure, openURLandHide, styleFinder} from './events';
@@ -131,7 +131,7 @@ styleFinder.inSite = event => {
       `${URLS.usw}search?${isStylus ? 'q=' + cat : 'category=' + cat + andQ}` ||
     where === 'gf' &&
       `https://greasyfork.org/scripts${tabUrlSupported
-        ? tryURL(tabUrl).hostname.replace(/^(www\.)?/, '/by-site/')
+        ? new URL(tabUrl).hostname.replace(/^(www\.)?/, '/by-site/')
         : ''
       }?language=css${andQ}`;
   openURLandHide.call({href}, event);
@@ -539,7 +539,7 @@ function uninstall() {
  */
 function calcCategory({retry} = {}) {
   const old = category;
-  const u = tabUrlSupported && tryURL(tabUrl);
+  const u = tabUrlSupported && new URL(tabUrl);
   if (!u?.href) {
     category = GLOBAL;
   } else if (u.protocol === 'file:') {

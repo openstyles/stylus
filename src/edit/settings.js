@@ -40,7 +40,7 @@ function StyleSettings(ui) {
   const elUpd = ui.$('#ss-updatable');
   const pendingSetters = new Map();
   const updaters = [
-    initCheckbox(elUpd, 'updatable', tryURL(style.updateUrl).href),
+    initCheckbox(elUpd, 'updatable', tryURL(style.updateUrl)?.href),
     initCheckbox('#ss-overridden', kOverridden, false),
     initInput('#ss-update-url', 'updateUrl', '', {
       validate(el) {

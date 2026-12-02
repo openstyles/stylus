@@ -67,12 +67,12 @@ if (getFSH) {
     e.stopPropagation();
     const path = installUsercss;
     // Some apps provide the file's URL in a text dataTransfer item.
-    const url = tryURL(dt.getData('text')).href;
+    const url = dt.getData('text');
     const handle = await getFSH.call([].find.call(dt.items, v => v.kind === 'file'));
     const wnd = window.open(path);
     // Transfer the handle to the new window (required in some versions of Chrome)
     const {structuredClone} = wnd; // Chrome 98+
-    (wnd.fsh = structuredClone ? structuredClone(handle) : handle)._url = url;
+    (wnd.fsh = structuredClone?.(handle) || handle)._url = tryURL(url) && url;
   }, true);
 }
 
