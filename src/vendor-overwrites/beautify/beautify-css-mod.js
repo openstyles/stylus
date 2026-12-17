@@ -309,6 +309,8 @@ export default (function() {
         var singleIndent = new Array(indentSize + 1).join(indentCharacter);
         var indentLevel = 0;
         var nestedLevel = 0;
+        var blockStack = [];
+        var pendingAtRule = '';
 
         function indent() {
             indentLevel++;
@@ -321,11 +323,11 @@ export default (function() {
         }
 
         var print = {};
-        print["{"] = function(ch) {
+        print["{"] = function(ch, shouldIndent) {
             newline_before_open_brace ? print.newLine() : print.singleSpace();
             output.push(ch);
             outputPosCol++;
-            if (variableOrRule === MOZ_DOC ? indent_mozdoc : indent_conditional) {
+            if (shouldIndent) {
                 indent();
             }
             if (!eatWhitespace(true)) {
@@ -349,7 +351,7 @@ export default (function() {
 
         print.newLine = function(keepWhitespace) {
             if (output.length) {
-                if (!keepWhitespace && output[output.length - 1] !== '\n') {
+                if (!keepWhitespace) {
                     print.trim();
                 } else if (output[output.length - 1] === basebaseIndentString) {
                     output.pop();
@@ -453,14 +455,17 @@ export default (function() {
                         print.singleSpace();
                     }
 
-                    variableOrRule = '@' + variableOrRule.replace(/\s$/, '');
-                    nestedLevel += variableOrRule in css_beautify.NESTED_AT_RULE &&
-                      (variableOrRule === MOZ_DOC ? indent_mozdoc : indent_conditional);
+                    variableOrRule = variableOrRule.replace(/^@?/, '@').replace(/[: ,;{}()[\]/='"\s]$/, '');
+                    pendingAtRule = variableOrRule in css_beautify.NESTED_AT_RULE
+                        ? variableOrRule
+                        : '';
                 }
             } else if (ch === '#' && ch2 === '{') {
                 print.preserveSingleSpace();
                 print.text(eatString('}'));
             } else if (ch === '{') {
+                var ruleType = pendingAtRule;
+                pendingAtRule = '';
                 if (peek(true) === '}') {
                     eatWhitespace();
                     next();
@@ -472,15 +477,25 @@ export default (function() {
                         print.newLine(true);
                     }
                 } else {
-                    print["{"](ch);
+                    var shouldIndent = !ruleType ||
+                        (ruleType === MOZ_DOC ? indent_mozdoc : indent_conditional);
+                    var didNest = Boolean(ruleType && shouldIndent);
+                    if (didNest) {
+                        nestedLevel++;
+                    }
+                    blockStack.push({didIndent: shouldIndent, didNest: didNest});
+                    print["{"](ch, shouldIndent);
                     insideRule = indentLevel >= nestedLevel;
                 }
             } else if (ch === '}') {
-                outdent();
+                var block = blockStack.pop();
+                if (block && block.didIndent) {
+                    outdent();
+                }
                 print["}"](true);
                 insideRule = false;
                 insidePropertyValue = false;
-                if (nestedLevel && indent_conditional) {
+                if (block && block.didNest) {
                     nestedLevel--;
                 }
                 if (newlinesFromLastWSEat < 2
@@ -535,6 +550,7 @@ export default (function() {
                 print.preserveSingleSpace();
                 print.text(eatString(ch));
             } else if (ch === ';') {
+                pendingAtRule = '';
                 insidePropertyValue = false;
                 output.push(ch);
                 outputPosCol++;
