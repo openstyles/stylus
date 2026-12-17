@@ -246,7 +246,7 @@ function colorizeChangesNow(state, changes, canPostpone) {
       changeToLine = CodeMirror.changeEnd(change).line;
     }
     if (changeFromLine <= line && line <= changeToLine) {
-      if (!lh.styles)
+      if (!lh.styles || state.cm.state.modeGen && lh.styles[0] !== state.cm.state.modeGen)
         state.cm.getTokenTypeAt({line, ch: 0});
       if (colorizeLineViaStyles(state, line, lh))
         stopped = true;
@@ -283,16 +283,20 @@ function colorizeLineViaStyles(state, line, lineHandle) {
   const {styles, text} = lineHandle;
   const stylesLen = styles.length;
   let spanIndex = 0;
+  let swatchIndex = 0;
   let span, style;
-  let {markedSpans} = lineHandle;
-  let spansSorted;
-  let spansZombies = markedSpans && markedSpans.length;
+  const {markedSpans} = lineHandle;
+  const prevSpans = markedSpans?.filter(m => m.marker.className === SWATCH_CLS)
+    .sort((a, b) => a.from - b.from);
+  let spansZombies = prevSpans ? prevSpans.length : 0;
   nextStyle:
   for (
     let i = 1, v, spanState, marker, start, end, len, hex, funcType;
     i + 1 < stylesLen;
     i += 2
   ) {
+    spanState = false;
+    funcType = 0;
     style = styles[i + 1];
     if (!style || !(v = style.indexOf('overlay ')))
       continue;
@@ -344,19 +348,22 @@ function colorizeLineViaStyles(state, line, lineHandle) {
       end = start + v;
       len = end - start;
     }
-    if (markedSpans) { // update or skip or delete existing swatches
-      spansSorted ||= markedSpans = markedSpans.sort((a, b) => a.from - b.from);
-      while (spanIndex < markedSpans.length) {
-        span = markedSpans[spanIndex];
+    if (spansZombies || prevSpans && spanIndex < prevSpans.length) {
+      // update or skip or delete existing swatches
+      while (spanIndex < prevSpans.length) {
+        span = prevSpans[spanIndex];
         if (span.from > start)
           break;
         spanIndex++;
-        if (span.from === start && span.marker.className === SWATCH_CLS) {
+        if (span.from === start) {
           spansZombies--;
           span.generation = generation;
           if (color === span.marker.color && (
             func || (rxNonWord.lastIndex = start + color.length, rxNonWord.test(text))
-          )) continue nextStyle;
+          )) {
+            swatchIndex++;
+            continue nextStyle;
+          }
           state.markersToRemove.push(span.marker);
           spanState = true;
           break;
@@ -365,7 +372,7 @@ function colorizeLineViaStyles(state, line, lineHandle) {
     }
     const parsedColor = func
       ? (v = color.slice(len + 1, -1).trim()) &&
-        (!funcType || parseColorFunc(funcType, funcType === COLOR_RGB ? v : v.toLowerCase()))
+        (funcType && parseColorFunc(funcType, funcType === COLOR_RGB ? v : v.toLowerCase()))
       : Color.parse(color, end - start, hex);
     if (!parsedColor && !func/*colorConverter doesn't support many modern funcs*/)
       continue;
@@ -375,7 +382,7 @@ function colorizeLineViaStyles(state, line, lineHandle) {
       state.markersToRepaint.push(span);
       span.to = start + len;
       span.line = line;
-      span.index = spanIndex - 1;
+      span.index = swatchIndex++;
       marker = span.marker;
     } else {
       marker = {className: SWATCH_CLS};
@@ -393,9 +400,8 @@ function colorizeLineViaStyles(state, line, lineHandle) {
   }
 
   if (spansZombies)
-    for (const m of markedSpans)
-      if (m.generation !== generation &&
-          m.marker.className === SWATCH_CLS)
+    for (const m of prevSpans)
+      if (m.generation !== generation)
         state.markersToRemove.push(m.marker);
 
   if (state.stopAt
