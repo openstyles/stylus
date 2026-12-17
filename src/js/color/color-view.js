@@ -247,7 +247,7 @@ function colorizeChangesNow(state, changes, canPostpone) {
     }
     if (changeFromLine <= line && line <= changeToLine) {
       const {styles} = lh;
-      if (!styles || styles[0] !== (modeGen ??= state.cm.state.modeGen))
+      if (!styles || (modeGen ??= state.cm.state.modeGen) && modeGen !== styles[0])
         state.cm.getTokenTypeAt({line, ch: 0});
       if (colorizeLineViaStyles(state, line, lh))
         stopped = true;
