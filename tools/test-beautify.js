@@ -90,4 +90,60 @@ const less = require('less');
       assert.equal(output.split('\n')[line].slice(ch, ch + token.length - 2), token.slice(2));
     }
   });
+  test('disabling indent_mozdoc or indent_conditional only affects matching at-rules', () => {
+    const css = '@-moz-document domain("x"){.a{color:red;background:blue;}}.b{color:green;}';
+    assert.equal(
+      beautify(css, {indent_mozdoc: false}),
+      [
+        '@-moz-document domain("x") {',
+        '.a {',
+        '    color: red;',
+        '    background: blue;',
+        '}',
+        '}',
+        '',
+        '.b {',
+        '    color: green;',
+        '}',
+      ].join('\n'));
+    assert.equal(
+      beautify('@media screen{.a{color:red;}}.b{color:green;}', {indent_conditional: false}),
+      [
+        '@media screen {',
+        '.a {',
+        '    color: red;',
+        '}',
+        '}',
+        '',
+        '.b {',
+        '    color: green;',
+        '}',
+      ].join('\n'));
+    assert.equal(
+      beautify('@-moz-document domain("x"){@media screen{.a{color:red;}}}', {
+        indent_mozdoc: true,
+        indent_conditional: false,
+      }),
+      [
+        '@-moz-document domain("x") {',
+        '    @media screen {',
+        '    .a {',
+        '        color: red;',
+        '    }',
+        '    }',
+        '}',
+      ].join('\n'));
+    assert.equal(
+      beautify('@media(min-width:600px){.a{color:red;}}', {indent_conditional: false}),
+      [
+        '@media(min-width:600px) {',
+        '.a {',
+        '    color: red;',
+        '}',
+        '}',
+      ].join('\n'));
+    assert.equal(
+      beautify('@page{margin:1cm;}', {indent_conditional: false}),
+      '@page {\nmargin: 1cm;\n}');
+  });
 })();
