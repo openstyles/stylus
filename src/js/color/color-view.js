@@ -9,7 +9,8 @@ import ColorPicker from './color-picker';
 const DUMB = 'Modern color support is not implemented yet...';
 const DUMB_ATTRS = {title: DUMB};
 const CLOSE_POPUP_EVENT = 'close-colorpicker-popup';
-
+const isMyMarker = m => m.marker.className === SWATCH_CLS;
+const sortByFrom = (a, b) => a.from - b.from;
 const jobsChanges = [];
 const jobsInvisible = [];
 const cmHighlightWorkers = new WeakMap();
@@ -230,8 +231,7 @@ function colorizeChangesNow(state, changes, canPostpone) {
 
   state.stopAt = canPostpone && performance.now() + cm.options.workTime;
   generation++;
-  let stopped;
-  let change, changeFromLine;
+  let stopped, change, changeFromLine, modeGen;
   let changeToLine = -1;
   let queueIndex = -1;
 
@@ -246,7 +246,8 @@ function colorizeChangesNow(state, changes, canPostpone) {
       changeToLine = CodeMirror.changeEnd(change).line;
     }
     if (changeFromLine <= line && line <= changeToLine) {
-      if (!lh.styles)
+      const {styles} = lh;
+      if (!styles || (modeGen ??= state.cm.state.modeGen) && modeGen !== styles[0])
         state.cm.getTokenTypeAt({line, ch: 0});
       if (colorizeLineViaStyles(state, line, lh))
         stopped = true;
@@ -280,32 +281,29 @@ function colorizeChangesLater() {
 }
 
 function colorizeLineViaStyles(state, line, lineHandle) {
-  const {styles, text} = lineHandle;
+  const {markedSpans, styles, text} = lineHandle;
   const stylesLen = styles.length;
+  let prevSpans, spansZombies;
   let spanIndex = 0;
-  let span, style;
-  let {markedSpans} = lineHandle;
-  let spansSorted;
-  let spansZombies = markedSpans && markedSpans.length;
+  let swatchIndex = 0;
   nextStyle:
-  for (
-    let i = 1, v, spanState, marker, start, end, len, hex, funcType;
-    i + 1 < stylesLen;
-    i += 2
-  ) {
-    style = styles[i + 1];
+  for (let i = 1; i + 1 < stylesLen; i += 2) {
+    let funcType = 0;
+    let end, marker, span, spanState, v;
+    let style = styles[i + 1];
     if (!style || !(v = style.indexOf('overlay ')))
       continue;
     if (v > 0) style = style.slice(0, v).trimEnd();
     if (style !== 'atom' && style !== 'keyword' && style !== 'variable callee')
       continue;
-    start = i > 2 ? styles[i - 2] : 0;
+    const start = i > 2 ? styles[i - 2] : 0;
     while (i + 3 < stylesLen && (end = styles[i + 3]) && end.startsWith(style))
       i += 2;
     end = styles[i];
-    len = end - start;
+    let len = end - start;
     if (len < 3)
       continue;
+    let hex;
     let func = !(hex = text.charCodeAt(start) === 35/* # */)
       && text.charCodeAt(end) === 40/* ( */;
     if (func) {
@@ -344,19 +342,25 @@ function colorizeLineViaStyles(state, line, lineHandle) {
       end = start + v;
       len = end - start;
     }
-    if (markedSpans) { // update or skip or delete existing swatches
-      spansSorted ||= markedSpans = markedSpans.sort((a, b) => a.from - b.from);
-      while (spanIndex < markedSpans.length) {
-        span = markedSpans[spanIndex];
+    spansZombies ??= (
+      prevSpans = markedSpans?.filter(isMyMarker).sort(sortByFrom)
+    ) && prevSpans.length || 0;
+    if (spansZombies || prevSpans && spanIndex < prevSpans.length) {
+      // update or skip or delete existing swatches
+      while (spanIndex < prevSpans.length) {
+        span = prevSpans[spanIndex];
         if (span.from > start)
           break;
         spanIndex++;
-        if (span.from === start && span.marker.className === SWATCH_CLS) {
+        if (span.from === start) {
           spansZombies--;
           span.generation = generation;
           if (color === span.marker.color && (
             func || (rxNonWord.lastIndex = start + color.length, rxNonWord.test(text))
-          )) continue nextStyle;
+          )) {
+            swatchIndex++;
+            continue nextStyle;
+          }
           state.markersToRemove.push(span.marker);
           spanState = true;
           break;
@@ -364,8 +368,8 @@ function colorizeLineViaStyles(state, line, lineHandle) {
       }
     }
     const parsedColor = func
-      ? (v = color.slice(len + 1, -1).trim()) &&
-        (!funcType || parseColorFunc(funcType, funcType === COLOR_RGB ? v : v.toLowerCase()))
+      ? funcType && (v = color.slice(len + 1, -1).trim()) &&
+        parseColorFunc(funcType, funcType === COLOR_RGB ? v : v.toLowerCase())
       : Color.parse(color, end - start, hex);
     if (!parsedColor && !func/*colorConverter doesn't support many modern funcs*/)
       continue;
@@ -375,7 +379,7 @@ function colorizeLineViaStyles(state, line, lineHandle) {
       state.markersToRepaint.push(span);
       span.to = start + len;
       span.line = line;
-      span.index = spanIndex - 1;
+      span.index = swatchIndex++;
       marker = span.marker;
     } else {
       marker = {className: SWATCH_CLS};
@@ -392,10 +396,12 @@ function colorizeLineViaStyles(state, line, lineHandle) {
       state.cm.markText({line, ch: start}, {line, ch: start + 1}, marker);
   }
 
+  spansZombies ??= (
+    prevSpans = markedSpans?.filter(isMyMarker).sort(sortByFrom)
+  ) && prevSpans.length || 0;
   if (spansZombies)
-    for (const m of markedSpans)
-      if (m.generation !== generation &&
-          m.marker.className === SWATCH_CLS)
+    for (const m of prevSpans)
+      if (m.generation !== generation)
         state.markersToRemove.push(m.marker);
 
   if (state.stopAt
