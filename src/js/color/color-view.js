@@ -344,7 +344,7 @@ function colorizeLineViaStyles(state, line, lineHandle) {
     }
     spansZombies ??= (
       prevSpans = markedSpans?.filter(isMyMarker).sort(sortByFrom)
-    ).length || 0;
+    ) && prevSpans.length || 0;
     if (spansZombies || prevSpans && spanIndex < prevSpans.length) {
       // update or skip or delete existing swatches
       while (spanIndex < prevSpans.length) {
@@ -398,7 +398,7 @@ function colorizeLineViaStyles(state, line, lineHandle) {
 
   spansZombies ??= (
     prevSpans = markedSpans?.filter(isMyMarker).sort(sortByFrom)
-  ).length || 0;
+  ) && prevSpans.length || 0;
   if (spansZombies)
     for (const m of prevSpans)
       if (m.generation !== generation)
