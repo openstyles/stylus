@@ -40,7 +40,8 @@ function beautifyEditor(cm, options, ui) {
     [].concat.apply([], cm.doc.sel.ranges.map(r =>
       [Object.assign({}, r.anchor), Object.assign({}, r.head)]));
   const text = cm.getValue();
-  const newText = cssBeautifyMod(text, options);
+  const isStylus = editor.style.usercssData?.preprocessor === 'stylus';
+  const newText = cssBeautifyMod(text, options, isStylus);
   if (newText !== text) {
     if (!cm.beautifyChange || !cm.beautifyChange[cm.changeGeneration()]) {
       // clear the list if last change wasn't a css-beautify

@@ -63,7 +63,7 @@ export default (function() {
     var allLineBreaks = new RegExp(lineBreak.source, 'g');
     var MOZ_DOC = "@-moz-document";
 
-    function css_beautify(source_text, options) {
+    function css_beautify(source_text, options, isStylus) {
         options = options || {};
 
         // Allow the setting of language/file-type specific options
@@ -240,7 +240,7 @@ export default (function() {
 
         function isStylusInterpolation(i) {
             rxStylusInterpolation.lastIndex = i;
-            return rxStylusInterpolation.test(source_text);
+            return isStylus && rxStylusInterpolation.test(source_text);
         }
 
         // Nested pseudo-class if we are insideRule
