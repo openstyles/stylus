@@ -47,6 +47,8 @@ const less = require('less');
       ':nth-child(#{$i})'],
     ['Less selector interpolation', '@i:2;.a{:nth-child(@{i}){color:red}}',
       ':nth-child(@{i})'],
+    ['Stylus selector interpolation', 'i=2;.a{:nth-child({i}){color:red}}',
+      ':nth-child({i})'],
     ['interpolated selector list', '$suffix:x;.a{:is(.x#{$suffix}, :hover){color:red}}',
       ':is(.x#{$suffix}, :hover)'],
     ['escaped opening parenthesis', String.raw`.a{.b\(:is(:hover, :focus){color:red}}`,
@@ -79,6 +81,13 @@ const less = require('less');
       const after = await less.render(beautify(css));
       assert.equal(after.css, before.css);
     }
+  });
+  test('Stylus {var} interpolation is not a block', () => {
+    const css = '{selectors} {\n    background-color: rgba(0, 0, 0, 0.2) !important;\n}';
+    assert.equal(beautify(css), css);
+    assert.equal(beautify('{$sel}:hover,.foo-{name}{color:red}'),
+      '{$sel}:hover,\n.foo-{name} {\n    color: red\n}');
+    assert.equal(beautify('.a{-webkit-{prop}:red}'), '.a {\n    -webkit-{prop}: red\n}');
   });
   test('cursor translation through nested selectors', () => {
     const css = 'table{tr:not(:nth-child(2), :last-child){display:none;}}';

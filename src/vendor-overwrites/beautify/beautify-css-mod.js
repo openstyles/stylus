@@ -235,6 +235,14 @@ export default (function() {
                 str;
         }
 
+        // Stylus interpolation like {selectors} or {$var}
+        var rxStylusInterpolation = /\{[-\w$]+\}/y;
+
+        function isStylusInterpolation(i) {
+            rxStylusInterpolation.lastIndex = i;
+            return rxStylusInterpolation.test(source_text);
+        }
+
         // Nested pseudo-class if we are insideRule
         // and the next special character found opens
         // a new block
@@ -276,6 +284,10 @@ export default (function() {
                             break;
                         }
                     }
+                    continue;
+                }
+                if (ch === '{' && isStylusInterpolation(i)) {
+                    i = source_text.indexOf('}', i);
                     continue;
                 }
                 if (ch === '[') {
@@ -460,7 +472,7 @@ export default (function() {
                         ? variableOrRule
                         : '';
                 }
-            } else if (ch === '#' && ch2 === '{') {
+            } else if ((ch === '#' && ch2 === '{') || (ch === '{' && isStylusInterpolation(pos))) {
                 print.preserveSingleSpace();
                 print.text(eatString('}'));
             } else if (ch === '{') {
