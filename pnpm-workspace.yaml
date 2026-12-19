@@ -6,8 +6,8 @@ neverBuiltDependencies:
   - csslint-mod
 
 overrides:
-  glob@>=13.0.5 <=14.0.5: ^14.0.6
-  glob@>=9.0.0 <13.0.7: ^13.0.7
+  css-what@>=2.0.0 <8.1.0: ^8.1.0
+  glob@<=14.0.5: ^14.0.6
   minimatch@>=7.0.0 <11.0.1: ^11.0.1
   minimatch@>=7.4.0 <=11.0.7: ^11.0.8
   tar@<8.0.2: ^8.0.2
