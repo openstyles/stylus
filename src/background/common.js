@@ -28,8 +28,6 @@ export const uuidIndex = Object.assign(new Map(), {
   },
 });
 
-const bgPWR = Promise.withResolvers();
-
 export let WRB = __.B_CHROME ? null : __.B_FIREFOX || __.B_ANY && !!FIREFOX;
 export let WRBTest = (__.B_CHROME || __.B_ANY && CHROME) &&
   browser.permissions.contains({permissions: ['webRequestBlocking']}).then(res => {
@@ -44,7 +42,8 @@ export let bgPreInit = [WRBTest];
 export let bgInit = [];
 /** post-processing styles */
 export let bgInitFinalize = [];
-export let bgBusy = global[k_busy] = bgPWR.promise;
+let bgBusyResolve;
+export let bgBusy = global[k_busy] = new Promise(cb => (bgBusyResolve = cb));
 
 export let isVivaldi, vivaldiTest;
 if ((__.B_CHROME || __.B_ANY && CHROME) && browserWindows) {
@@ -76,7 +75,7 @@ export async function start() {
   p = Promise.all(bgInitFinalize.map(runFunc));
   bgInitFinalize = null;
   await p;
-  bgPWR.resolve();
+  bgBusyResolve();
   bgBusy = null;
   delete global[k_busy];
 }
