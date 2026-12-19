@@ -1,5 +1,6 @@
 allowBuilds:
   '@swc/core': true
+  esbuild: false
   ttf2woff2: true
 
 neverBuiltDependencies:

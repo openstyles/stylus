@@ -1,6 +1,7 @@
 'use strict';
 
 const fs = require('fs');
+const assert = require('node:assert/strict');
 const chalk = require('chalk').default;
 const csslint = require('csslint-mod').default;
 const glob = require('fast-glob');
@@ -8,17 +9,12 @@ const postcss = require('postcss');
 const {SRC} = require('./util');
 
 (async () => {
-  await testParserlibOnFiles();
-  console.log(chalk.green('CSS tests OK'));
-  process.exit(0);
-})();
-
-async function testParserlibOnFiles() {
   let pc, pcPlugins, m, err;
   const evidenceSize = 2;
+  process.stdout.write('csslinting *.css');
   for (const file of glob.sync(SRC + '**/*.css')) {
     let text = fs.readFileSync(file, 'utf8');
-    let lines;
+    let lines, fileErr;
     if (/\$\w|@import\s+['"][@.]/.test(text)) {
       pcPlugins ||= [
         require('postcss-import'),
@@ -44,12 +40,16 @@ async function testParserlibOnFiles() {
         s = `${i}: ${s}\n`;
         return '\t' + (i === m.line ? chalk.underline(s) : s);
       });
-      const msg1 = `${chalk.bold(file.slice(SRC.length))} [${m.rule.id}] ${m.message}\n`;
+      const msg = `${chalk.bold(file.slice(SRC.length))} [${m.rule.id}] ${m.message}\n` +
+        chalk.dim(evidence.join(''));
       const isErr = m.type === 'error';
-      console.log(isErr ? chalk.red(msg1) : msg1);
-      console.log(chalk.dim(evidence.join('')));
+      assert.equal(isErr, false, msg);
+      if (!isErr) console.log(msg);
+      fileErr ||= isErr;
       err ||= isErr;
     }
+    if (!fileErr) process.stdout.write('.');
   }
-  if (err) process.exit(1);
-}
+  console.log();
+  process.exit(err ? 1 : 0);
+})();

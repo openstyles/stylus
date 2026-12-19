@@ -1,16 +1,11 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const {test} = require('node:test');
+const {describe, test} = require('node:test');
+const beautify = require('../src/vendor-overwrites/beautify/beautify-css-mod.js').default;
 const less = require('less');
 
-(async () => {
-  const source = fs.readFileSync(path.join(__dirname,
-    '../src/vendor-overwrites/beautify/beautify-css-mod.js'), 'utf8');
-  const {default: beautify} = await import(
-    `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+describe('beautify-css-mod', () => {
   const cases = [
     ['nested :not', 'table{tr:not(:nth-child(2), :last-child){display:none}}',
       'tr:not(:nth-child(2), :last-child)'],
@@ -158,4 +153,4 @@ const less = require('less');
       beautify('@page{margin:1cm;}', {indent_conditional: false}),
       '@page {\nmargin: 1cm;\n}');
   });
-})();
+});

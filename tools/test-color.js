@@ -1,18 +1,10 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const {pathToFileURL} = require('node:url');
-const {test} = require('node:test');
+const {describe, mock, test} = require('node:test');
 
-(async () => {
-  const src = path.join(__dirname, '../src/js');
-  const source = fs.readFileSync(path.join(src, 'color/color-converter.js'), 'utf8')
-    .replace("'@/js/consts'", JSON.stringify(pathToFileURL(path.join(src, 'consts.js')).href));
-  const {default: Color} = await import(
-    `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
-
+describe('color-converter', () => {
+  const Color = require('@/js/color/color-converter').default;
   test('modern hsl/hwb accept plain numbers for saturation/lightness', () => {
     for (const [input, expected] of [
       ['hsl(200 50 50)', 'hsl(200 50 50)'],
@@ -75,24 +67,22 @@ const {test} = require('node:test');
     assert.equal(pick('rgb(25%, 50%, 75%)', 2), 'rgb(25%, 50%, 75%)');
     assert.equal(pick('rgb(64, 149, 191)', 3), 'hsl(200, 50%, 50%)');
   });
+});
 
-  const asDataUrl = js => `data:text/javascript;base64,${Buffer.from(js).toString('base64')}`;
-  const cmStub = asDataUrl(
-    'export const CodeMirror = {' +
-    ' defineOption(_, __, fn) { globalThis.__cmColorInit = fn; },' +
-    ' changeEnd(c) { return c.to; },' +
-    '};'
-  );
-  const uaStub = asDataUrl('export const CHROME = 130; export const FIREFOX = 130;');
-  const cpStub = asDataUrl('export default () => ({});');
-  const colorViewSource = fs.readFileSync(path.join(src, 'color/color-view.js'), 'utf8')
-    .replace("'@/cm'", JSON.stringify(cmStub))
-    .replace("'@/js/consts'", JSON.stringify(pathToFileURL(path.join(src, 'consts.js')).href))
-    .replace("'@/js/ua'", JSON.stringify(uaStub))
-    .replace("'./color-converter'", JSON.stringify(asDataUrl(source)))
-    .replace("'./color-picker'", JSON.stringify(cpStub));
+describe('color-view', async () => {
+  let initColorView;
+  mock.module('@/cm', {
+    exports: {
+      CodeMirror: {
+        defineOption: (_, __, fn) => { initColorView = fn; },
+        changeEnd: c => c.to,
+      },
+    },
+  });
+  mock.module('@/js/ua', {exports: {CHROME: 130, FIREFOX: 130}});
+  mock.module('@/js/color/color-picker', {exports: {default: () => ({})}});
   globalThis.__ ??= {MV3: true};
-  await import(asDataUrl(colorViewSource));
+  await import('@/js/color/color-view');
 
   function makeMockCm(lines) {
     const handlers = {};
@@ -145,7 +135,7 @@ const {test} = require('node:test');
       22, 'property', 23, null, 24, null, 28, 'keyword', 29, null,
     ];
     const cm1 = makeMockCm([{text: 'color: red; background: blue;', styles: baseStyles}]);
-    globalThis.__cmColorInit(cm1, {popup: {}});
+    initColorView(cm1, {popup: {}});
     cm1._lines[0].markedSpans.pop();
     cm1._lines[0].text = 'color: tan; background: blue;';
     cm1._handlers.changes(cm1, [{from: {line: 0, ch: 7}, to: {line: 0, ch: 29}}]);
@@ -155,7 +145,7 @@ const {test} = require('node:test');
     );
 
     const cm2 = makeMockCm([{text: 'color: red; background: blue;', styles: baseStyles}]);
-    globalThis.__cmColorInit(cm2, {popup: {}});
+    initColorView(cm2, {popup: {}});
     cm2._lines[0].markedSpans.pop();
     cm2._lines[0].text = 'color: #11; background: blue;';
     cm2._lines[0].styles = [
@@ -178,7 +168,7 @@ const {test} = require('node:test');
         61, null, 62, null,
       ],
     }]);
-    globalThis.__cmColorInit(cm, {popup: {}});
+    initColorView(cm, {popup: {}});
     assert.equal(cm._lines[0].markedSpans.length, 2);
     assert.equal(cm._lines[0].markedSpans[0].marker.attributes, false);
     assert.ok(cm._lines[0].markedSpans[1].marker.attributes);
@@ -190,9 +180,9 @@ const {test} = require('node:test');
       styles: [1, 5, 'property', 6, null, 7, null, 10, 'keyword', 11, null],
       markedSpans: [{from: 0, to: 5, marker: {className: 'CodeMirror-matchingbracket'}}],
     }]);
-    globalThis.__cmColorInit(cm, {popup: {}});
+    initColorView(cm, {popup: {}});
     cm._lines[0].text = 'color: tan;';
     cm._handlers.changes(cm, [{from: {line: 0, ch: 7}, to: {line: 0, ch: 10}}]);
     assert.match(cm._swatchEls[0][0].style, /:tan$/);
   });
-})();
+});
