@@ -97,6 +97,8 @@ export default (function() {
         var translatePosCol = translatePos && translatePos.ch;
         var inputPosLine = 0, inputPosCol = 0;
         var outputPosLine = 0, outputPosCol = 0;
+        // Stylus interpolation like {selectors} or {$var}
+        var rxStylusInterpolation = isStylus && /\{[-\w$]+\}/y;
 
         if (options.indent_with_tabs) {
             indentCharacter = '\t';
@@ -235,12 +237,9 @@ export default (function() {
                 str;
         }
 
-        // Stylus interpolation like {selectors} or {$var}
-        var rxStylusInterpolation = /\{[-\w$]+\}/y;
-
         function isStylusInterpolation(i) {
             rxStylusInterpolation.lastIndex = i;
-            return isStylus && rxStylusInterpolation.test(source_text);
+            return rxStylusInterpolation.test(source_text);
         }
 
         // Nested pseudo-class if we are insideRule
@@ -286,7 +285,7 @@ export default (function() {
                     }
                     continue;
                 }
-                if (ch === '{' && isStylusInterpolation(i)) {
+                if (isStylus && ch === '{' && isStylusInterpolation(i)) {
                     i = source_text.indexOf('}', i);
                     continue;
                 }
@@ -472,7 +471,10 @@ export default (function() {
                         ? variableOrRule
                         : '';
                 }
-            } else if ((ch === '#' && ch2 === '{') || (ch === '{' && isStylusInterpolation(pos))) {
+            } else if (
+              ch === '#' && ch2 === '{' ||
+              isStylus && ch === '{' && isStylusInterpolation(pos)
+            ) {
                 print.preserveSingleSpace();
                 print.text(eatString('}'));
             } else if (ch === '{') {
