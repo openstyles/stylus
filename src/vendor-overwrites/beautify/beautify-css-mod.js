@@ -63,7 +63,7 @@ export default (function() {
     var allLineBreaks = new RegExp(lineBreak.source, 'g');
     var MOZ_DOC = "@-moz-document";
 
-    function css_beautify(source_text, options) {
+    function css_beautify(source_text, options, isStylus) {
         options = options || {};
 
         // Allow the setting of language/file-type specific options
@@ -97,6 +97,8 @@ export default (function() {
         var translatePosCol = translatePos && translatePos.ch;
         var inputPosLine = 0, inputPosCol = 0;
         var outputPosLine = 0, outputPosCol = 0;
+        // Stylus interpolation like {selectors} or {$var}
+        var rxStylusInterpolation = isStylus && /\{[-\w$]+\}/y;
 
         if (options.indent_with_tabs) {
             indentCharacter = '\t';
@@ -235,6 +237,11 @@ export default (function() {
                 str;
         }
 
+        function isStylusInterpolation(i) {
+            rxStylusInterpolation.lastIndex = i;
+            return rxStylusInterpolation.test(source_text);
+        }
+
         // Nested pseudo-class if we are insideRule
         // and the next special character found opens
         // a new block
@@ -276,6 +283,10 @@ export default (function() {
                             break;
                         }
                     }
+                    continue;
+                }
+                if (isStylus && ch === '{' && isStylusInterpolation(i)) {
+                    i = source_text.indexOf('}', i);
                     continue;
                 }
                 if (ch === '[') {
@@ -460,7 +471,10 @@ export default (function() {
                         ? variableOrRule
                         : '';
                 }
-            } else if (ch === '#' && ch2 === '{') {
+            } else if (
+              ch === '#' && ch2 === '{' ||
+              isStylus && ch === '{' && isStylusInterpolation(pos)
+            ) {
                 print.preserveSingleSpace();
                 print.text(eatString('}'));
             } else if (ch === '{') {
