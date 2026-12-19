@@ -1,6 +1,5 @@
 import fs from 'fs';
 import chalk from 'chalk';
-import glob from 'fast-glob';
 import path from 'path';
 import stream from 'stream';
 import svg2ttf from 'svg2ttf';
@@ -28,7 +27,7 @@ const fontStream = new SVGIcons2SVGFontStream({
 });
 fontStream.on('data', s => (svgText += s)).on('end', convert);
 
-for (const file of glob.globSync(SVG_DIR + '*.svg')) {
+for (const file of fs.globSync(SVG_DIR + '*.svg')) {
   const name = path.basename(file).split('.')[0];
   const text = fs.readFileSync(file, 'utf8');
   const char = text.match(/<svg[^>]*?\sid="\s*([^\s"]+)\s*"/)?.[1];

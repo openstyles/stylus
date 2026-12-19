@@ -40,7 +40,6 @@
     "deepmerge": "^4.3.1",
     "eslint": "^10.17.0",
     "eslint-plugin-secure-coding": "^6.5.15",
-    "fast-glob": "^3.3.3",
     "globals": "^17.15.0",
     "html-loader": "^5.1.0",
     "html-webpack-plugin": "^5.6.8",
