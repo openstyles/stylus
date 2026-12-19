@@ -14,6 +14,27 @@ const SRC_GLOBALS = {
   global: false,
   __: false,
 };
+const NOP = () => {};
+const consoleWarn = console.warn;
+/**
+ * list-style can't replicate the exact behavior of these spacing rules as it enforces
+ * other aspects like new lines that I want to leave to contextual pertinence
+ */
+const suppressDeprecationRules = [
+  'array-bracket-spacing', 'object-curly-spacing',
+];
+const suppressDeprecationHandler = {
+  apply(fn, me, args) {
+    console.warn = NOP;
+    const res = Reflect.apply(fn, me, args);
+    console.warn = consoleWarn;
+    return res;
+  },
+};
+for (let r of suppressDeprecationRules) {
+  r = pluginStylistic.rules[r];
+  r.create = new Proxy(r.create, suppressDeprecationHandler);
+}
 
 let v;
 
