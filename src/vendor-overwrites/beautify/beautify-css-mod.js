@@ -428,7 +428,6 @@ export default (function() {
         while (true) {
             var whitespace = skipWhitespace();
             var isAfterSpace = whitespace !== '';
-            var isAfterNewline = whitespace.indexOf('\n') !== -1;
             var ch2 = source_text[pos + 1];
             last_top_ch = top_ch;
             top_ch = ch;
@@ -439,7 +438,8 @@ export default (function() {
                 print.text(eatComment());
                 if (peek() !== ';') print.newLine();
             } else if (ch === '/' && ch2 === '/') { // single line comment
-                if (!isAfterNewline && last_top_ch !== '{') {
+                var lineStart = source_text.lastIndexOf('\n', pos) + 1;
+                if (last_top_ch !== '{' && pos > lineStart && !whiteRe.test(source_text.slice(lineStart, pos))) {
                     print.trim();
                 }
                 print.singleSpace();

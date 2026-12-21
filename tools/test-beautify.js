@@ -54,6 +54,32 @@ describe('beautify-css-mod', () => {
       assert.equal(beautify(output), output, 'formatting must be idempotent');
     });
   }
+  test('indented line comments stay above the next rule or declaration', () => {
+    const input = [
+      '@media screen {',
+      '    .a {x:0}',
+      '    // next rule',
+      '    .b {x:1;',
+      '        // next property',
+      '        y:2}',
+      '}',
+    ].join('\n');
+    const output = beautify(input);
+    assert.ok(output.includes('}\n\n    // next rule\n    .b {'));
+    assert.ok(output.includes('x: 1;\n        // next property\n        y: 2'));
+    assert.equal(beautify(output), output);
+  });
+
+  test('a line comment at column zero stays above the next rule', () => {
+    const output = beautify('.a{x:0}\n\n// next rule\n.b{y:1}');
+    assert.ok(output.includes('}\n\n// next rule\n.b {'));
+  });
+
+  test('trailing line comments stay on the same line', () => {
+    const output = beautify('.a {x:0; // property\n} // rule\n.b {y:1}');
+    assert.ok(output.includes('x: 0; // property\n} // rule\n.b {'));
+  });
+
   test('declarations and string contents', () => {
     const css = '.a{color:var(--color, red);content:"{;})";background:url("data:x;y:z")}';
     const output = beautify(css);
