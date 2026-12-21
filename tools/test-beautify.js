@@ -70,6 +70,11 @@ describe('beautify-css-mod', () => {
     assert.equal(beautify(output), output);
   });
 
+  test('a line comment at column zero stays above the next rule', () => {
+    const output = beautify('.a{x:0}\n\n// next rule\n.b{y:1}');
+    assert.ok(output.includes('}\n\n// next rule\n.b {'));
+  });
+
   test('trailing line comments stay on the same line', () => {
     const output = beautify('.a {x:0; // property\n} // rule\n.b {y:1}');
     assert.ok(output.includes('x: 0; // property\n} // rule\n.b {'));
