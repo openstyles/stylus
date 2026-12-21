@@ -215,6 +215,14 @@ export default (function() {
             return result;
         }
 
+        // eatWhitespace may have consumed the newline before the indentation.
+        function startsLine() {
+            for (var i = pos - 1; i >= 0 && source_text[i] !== '\n'; i--) {
+                if (!whiteRe.test(source_text[i])) return false;
+            }
+            return true;
+        }
+
         function eatComment(singleLine) {
             var start = pos;
             singleLine = peek() === "/";
@@ -428,7 +436,6 @@ export default (function() {
         while (true) {
             var whitespace = skipWhitespace();
             var isAfterSpace = whitespace !== '';
-            var isAfterNewline = whitespace.indexOf('\n') !== -1;
             var ch2 = source_text[pos + 1];
             last_top_ch = top_ch;
             top_ch = ch;
@@ -439,7 +446,7 @@ export default (function() {
                 print.text(eatComment());
                 if (peek() !== ';') print.newLine();
             } else if (ch === '/' && ch2 === '/') { // single line comment
-                if (!isAfterNewline && last_top_ch !== '{') {
+                if (last_top_ch !== '{' && !startsLine()) {
                     print.trim();
                 }
                 print.singleSpace();
