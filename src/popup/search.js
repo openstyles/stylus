@@ -20,7 +20,7 @@ document.body.append(template.searchUI);
 const RESULT_TPL = template.searchResult;
 const RESULT_ID_PREFIX = RESULT_TPL.className + '-';
 const RESULT_SEL = '.' + RESULT_TPL.className;
-const INDEX_URL = URLS.usoaRaw[0] + 'search-index.json';
+const INDEX_URL = URLS.usoaRaw[1] + 'search-index.json'; // jsdelivr rejects files over 20MB
 const USW_INDEX_URL = URLS.usw + 'api/index/uso-format';
 const USW_ICON = $create('img', {
   src: `${URLS.usw}favicon.ico`,
