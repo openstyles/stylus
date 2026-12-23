@@ -72,7 +72,7 @@ Stylus is a browser extension to restyle the websites via CSS themes, compatible
 * Wiki for many common tasks and questions: https://github.com/openstyles/stylus/wiki
 * Discord: https://discordapp.com/widget?id=379521691774353408 ![Discord](https://img.shields.io/discord/379521691774353408.svg)
 * Helping with translation: https://explore.transifex.com/github-7/Stylus/
-* Guidelines and more info: https://github.com/openstyles/stylus/CONTRIBUTING.md
+* Guidelines and more info: https://github.com/openstyles/stylus/blob/master/CONTRIBUTING.md
 
 ## License: [GPLv3](./LICENSE)
 
