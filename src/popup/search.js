@@ -68,6 +68,8 @@ let results, resultsAllYears;
 /** @type IndexEntry[] */
 let index;
 let host3 = '';
+// Other categories used for the site: `twitch`, `twitch.tv`, `www.twitch.tv`
+let siteName, siteDomain, siteHost;
 let category = '';
 /** @type RegExp */
 let rxCategory;
@@ -108,7 +110,6 @@ styleFinder.on = async (method, styleId, busy) => {
   await fn(styleId);
 };
 styleFinder.inline = () => {
-  calcCategory();
   ready = start();
 };
 styleFinder.inSite = event => {
@@ -540,6 +541,8 @@ function uninstall() {
 function calcCategory({retry} = {}) {
   const old = category;
   const u = tabUrlSupported && new URL(tabUrl);
+  siteName = siteDomain = siteHost = null;
+  if (!retry) host3 = '';
   if (!u?.href) {
     category = GLOBAL;
   } else if (u.protocol === 'file:') {
@@ -558,7 +561,10 @@ function calcCategory({retry} = {}) {
       third && third !== 'www' && third !== 'm'
     );
     category = (keepThird && `${third}.` || '') + main + (keepTld || keepThird ? `.${tld}` : '');
-    if (!host3) host3 = keepThird && category;
+    if (keepThird) host3 = category;
+    siteName = main;
+    siteDomain = u.hostname.split('.').slice(parts.length - 2).join('.'); // keeps `co.uk`
+    siteHost = u.hostname;
   }
   rxCategory = new RegExp(`\\b${stringAsRegExpStr(category)}\\b`, 'i');
   return category !== old;
@@ -609,6 +615,8 @@ async function fetchIndexJob([url, prefix, prop, filter]) {
 }
 
 async function search({retry} = {}) {
+  // Forget the less specific category that was chosen while one of the indexes was still loading
+  if (!retry) calcCategory();
   return retry && !query.length && !calcCategory({retry})
     ? []
     : (index || await fetchIndex()).filter(isResultMatching).sort(comparator);
@@ -619,11 +627,8 @@ function isResultMatching(res) {
   let bias;
   return (bias =
     c === category ||
-    host3 && (
-      c.includes('.')
-        ? host3.charCodeAt(host3.length - c.length - 1) === 46/*.*/ && host3.endsWith(c)
-        : host3.includes(`.${c}.`)
-    ) && 2 + !res.n.includes(host3) ||
+    (c === siteName || c === siteDomain || c === siteHost) &&
+      (host3 ? 2 + !res.n.includes(host3) : c !== siteName || 2) ||
     (category === STYLUS_CATEGORY
       ? c === 'stylus' // USW
       : c === GLOBAL && searchGlobals &&
