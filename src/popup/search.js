@@ -68,8 +68,10 @@ let results, resultsAllYears;
 /** @type IndexEntry[] */
 let index;
 let host3 = '';
-/** Other categories used for the site: `twitch`, `twitch.tv`, `www.twitch.tv` */
-let siteCategories = [];
+// Other categories used for the site: `twitch`, `twitch.tv`, `www.twitch.tv`
+let siteName = null;
+let siteDomain = null;
+let siteHost = null;
 let category = '';
 /** @type RegExp */
 let rxCategory;
@@ -541,7 +543,7 @@ function uninstall() {
 function calcCategory({retry} = {}) {
   const old = category;
   const u = tabUrlSupported && new URL(tabUrl);
-  siteCategories = [];
+  siteName = siteDomain = siteHost = null;
   if (!retry) host3 = '';
   if (!u?.href) {
     category = GLOBAL;
@@ -562,11 +564,9 @@ function calcCategory({retry} = {}) {
     );
     category = (keepThird && `${third}.` || '') + main + (keepTld || keepThird ? `.${tld}` : '');
     if (keepThird) host3 = category;
-    siteCategories = [
-      main,
-      u.hostname.split('.').slice(parts.length - 2).join('.'), // keeps `co.uk`
-      u.hostname,
-    ];
+    siteName = main;
+    siteDomain = u.hostname.split('.').slice(parts.length - 2).join('.'); // keeps `co.uk`
+    siteHost = u.hostname;
   }
   rxCategory = new RegExp(`\\b${stringAsRegExpStr(category)}\\b`, 'i');
   return category !== old;
@@ -629,8 +629,8 @@ function isResultMatching(res) {
   let bias;
   return (bias =
     c === category ||
-    siteCategories.includes(c) &&
-      (host3 ? 2 + !res.n.includes(host3) : c !== siteCategories[0] || 2) ||
+    (c === siteName || c === siteDomain || c === siteHost) &&
+      (host3 ? 2 + !res.n.includes(host3) : c !== siteName || 2) ||
     (category === STYLUS_CATEGORY
       ? c === 'stylus' // USW
       : c === GLOBAL && searchGlobals &&
