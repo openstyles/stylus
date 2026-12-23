@@ -1,0 +1,89 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const {describe, test} = require('node:test');
+const {setTimeout} = require('node:timers/promises');
+
+describe('inline search in popup', () => {
+  const entries = (...categories) => categories.map((c, i) => ({c, i, n: '', t: -i}));
+  const INDEXES = {
+    uso: entries('last.fm', 'twitch', 'twitter', 'youtube').map(v => ({...v, f: 'uso'})),
+    usw: {
+      data: entries('co.uk', 'example.co.uk', 'foo.bar.net', 'twitch.tv', 'www.twitch.tv',
+        'youtube.com'),
+    },
+  };
+  /** Stands for any DOM element: all props are writable, callable, chainable */
+  const stub = () => new Proxy(() => {}, {
+    get: (obj, key) => key === Symbol.toPrimitive ? () => 0
+      : key in obj ? obj[key]
+        : (obj[key] = stub()),
+    apply: stub,
+  });
+
+  async function search(url, firstIndex, {mock}) {
+    let shown = [];
+    let usoDone, uswDone;
+    const styleFinder = {};
+    const template = stub();
+    template.searchResult.className = 'search-result';
+    template.searchResult.cloneNode = () => shown[shown.push(stub()) - 1];
+    const indexing = {
+      uso: new Promise(resolve => { usoDone = () => resolve(JSON.stringify(INDEXES.uso)); }),
+      usw: new Promise(resolve => { uswDone = () => resolve(JSON.stringify(INDEXES.usw)); }),
+    };
+    for (const [name, exports] of Object.entries({
+      '@/js/dom': {$create: stub, $rootCL: stub(), $toggleDataset() {}},
+      '@/js/dom-prefs': {setupLivePrefs() {}},
+      '@/js/dom-util': {showSpinner() {}},
+      '@/js/localization': {breakWord: String, formatDate: String, template},
+      '@/js/msg': {onConnect: {}},
+      '@/js/msg-api': {
+        API: {
+          styles: {getRemoteInfo: async () => ({})},
+          util: {download: (_, {port}) => indexing[port]},
+        },
+      },
+      '@/js/prefs': {__values: {'popup.findSort': 't'}},
+      '@/js/urls': {usoaRaw: []},
+      '../src/popup/index.js': {tabUrl: url, tabUrlSupported: true},
+      '../src/popup/events.js': {styleFinder},
+      '../src/popup/search.css': {},
+    })) mock.module(name, {exports});
+    Object.assign(globalThis, {
+      __: {MV3: true},
+      chrome: {i18n: {getMessage: String}},
+      $: stub,
+      $$: () => [stub(), stub()],
+      $id: stub,
+      document: stub(),
+      window: stub(),
+      location: {protocol: 'chrome-extension:'},
+    });
+    delete require.cache[require.resolve('../src/popup/search.js')];
+    require('../src/popup/search.js');
+    styleFinder.inline();
+    const [first, second] = firstIndex === 'uso' ? [usoDone, uswDone] : [uswDone, usoDone];
+    first();
+    await setTimeout();
+    shown = [];
+    second();
+    await setTimeout();
+    return shown.map(el => el._result.c);
+  }
+
+  for (const [url, expected] of [
+    ['https://www.twitch.tv/', ['twitch.tv', 'www.twitch.tv', 'twitch']],
+    ['https://www.youtube.com/', ['youtube', 'youtube.com']],
+    ['https://music.youtube.com/', ['youtube', 'youtube.com']],
+    ['https://foo.bar.net/', ['foo.bar.net']],
+    ['https://www.example.co.uk/', ['example.co.uk']],
+    ['https://www.last.fm/', ['last.fm']],
+  ]) {
+    for (const firstIndex of ['uso', 'usw']) {
+      test(`${url} when ${firstIndex} index is loaded first`, async ctx => {
+        assert.deepEqual(await search(url, firstIndex, ctx), expected);
+      });
+    }
+  }
+});
