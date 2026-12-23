@@ -69,9 +69,7 @@ let results, resultsAllYears;
 let index;
 let host3 = '';
 // Other categories used for the site: `twitch`, `twitch.tv`, `www.twitch.tv`
-let siteName = null;
-let siteDomain = null;
-let siteHost = null;
+let siteName, siteDomain, siteHost;
 let category = '';
 /** @type RegExp */
 let rxCategory;
