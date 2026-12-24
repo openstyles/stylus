@@ -8,8 +8,7 @@ import {API} from '@/js/msg-api';
 import * as prefs from '@/js/prefs';
 import * as URLS from '@/js/urls';
 import {
-  clipString, debounce, isSidebar, sleep, stringAsRegExp, stringAsRegExpStr, t, tryJSONparse,
-  tryRegExp,
+  clipString, debounce, isSidebar, sleep, stringAsRegExp, stringAsRegExpStr, t, tryRegExp,
 } from '@/js/util';
 import {tabUrl, tabUrlSupported} from '.';
 import {configure, openURLandHide, styleFinder} from './events';
@@ -592,8 +591,8 @@ async function fetchIndex() {
 async function fetchIndexJob(url, jobIndex) {
   const isUSW = jobIndex === 1;
   const type = isUSW ? 'usw' : 'uso';
-  const rxStrip = isUSW && /^\W+$|^[*.:/]+|["()|+]|https?\W*|[:,/# \t].*$|\.?\*\/?$/g;
-  const rxToGlobal = isUSW && /^(20[0-3]\d|\d{1,3}|all|any|example(\.com)?|a+|\w)$|[*^?<>{}$\\]/;
+  /** Extracts domain as a sequence of dot-delimited hyphenated words */
+  const rxOk = isUSW && /^\W*(?:https?\W*)?(\w[-\w]*(?:\.\w[-\w]*)*)|(clngdbkpkp|chrome-extension)/;
   let el = $create('div', {title: url});
   $id('pct').append(el);
   onConnect[type] = port => {
@@ -604,27 +603,33 @@ async function fetchIndexJob(url, jobIndex) {
         : formatNumber(done) + '...';
     });
   };
-  for (let triesLeft = 3; triesLeft--;) {
-    let res = await API.util.download(url, {port: type}).catch(console.error);
-    if (res && (res = tryJSONparse(res.replace(/("i":)(\d+)/g, `$1"${type}-$2"`)))
-    && Array.isArray(isUSW ? res = res.data : res)) {
-      index ||= {__proto__: null};
-      for (const /**@type{IndexEntry}*/v of res) {
-        if (!isUSW && v.f !== type) continue;
-        let c = v.c;
-        if (isUSW && c && (c = c.toLowerCase().replace(rxStrip, ''))) {
-          if (rxToGlobal.test(c)) c = '';
-          else if (c.includes('clngdbkpkpeebahjckkjfobafhncgmne')
-            || c.includes('chrome-extension')) c = 'stylus';
-          if (!__.TEST) v.c = '';
-        }
-        (index[c || GLOBAL] ||= []).push(v);
+  // CDN weirdly fails the first time, so we'll retry
+  for (let retries = 3; ; await sleep(1000)) try {
+    let data = await API.util.download(url, {port: type}).catch(console.error);
+    data = data.replace(/("i":)(\d+)/g, `$1"${type}-$2"`);
+    data = JSON.parse(data);
+    index ||= {__proto__: null};
+    for (const /**@type{IndexEntry}*/v of isUSW ? data.data : data) {
+      let {c} = v;
+      if (!isUSW) {
+        if (v.f !== type) continue;
+      } else if (c) {
+        c = rxOk.exec(c.toLowerCase());
+        c &&= c[2] ? 'stylus' : c[1];
+        if (!__.DEV && !__.TEST) v.c = '';
       }
-      break;
+      if (!c
+      || c.length === 1 // ignore "a", "b", "1"
+      || c === 'example' || c === 'example.com'
+      || +c && c !== '1000' && c !== '2048' // ignore numbers except these known sites
+      ) c = GLOBAL;
+      (index[c] ||= []).push(v);
     }
-    // CDN weirdly fails the first time, so we'll retry
-    if (!triesLeft) error('Style index is unavailable', url);
-    else await sleep(1000);
+    break;
+  } catch {
+    if (--retries) continue;
+    error('Style index is unavailable', url);
+    break;
   }
   el = el.style.opacity = 0;
 }
