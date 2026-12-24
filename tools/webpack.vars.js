@@ -53,6 +53,7 @@ const VARS = {
   MV3,
   PAGE_BG: PAGE_BG.split('/').pop(),
   PREFS: 'prefs', // hiding the global from IDE
+  TEST: false,
   ZIP: !!ZIP,
 };
 const DEBUG_MODE = {

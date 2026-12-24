@@ -46,7 +46,7 @@ if (!tabUrlSupported) {
 /**
  * @typedef IndexEntry
  * @prop {'uso' | 'uso-android'} f - format
- * @prop {Number} i - id, later replaced with string like `uso-123`
+ * @prop {string} i - the original numeric id is replaced when parsing with a string like `uso-123`
  * @prop {string} n - name
  * @prop {string} c - category
  * @prop {Number} u - updatedTime
@@ -65,11 +65,11 @@ if (!tabUrlSupported) {
  */
 /** @type IndexEntry[] */
 let results, resultsAllYears;
-/** @type IndexEntry[] */
+/** @type {string[]} */
+let categories;
+/** @type {{[category:string]: IndexEntry[]}} */
 let index;
 let host3 = '';
-// Other categories used for the site: `twitch`, `twitch.tv`, `www.twitch.tv`
-let siteName, siteDomain, siteHost;
 let category = '';
 /** @type RegExp */
 let rxCategory;
@@ -542,17 +542,18 @@ function uninstall() {
 function calcCategory({retry} = {}) {
   const old = category;
   const u = tabUrlSupported && new URL(tabUrl);
-  siteName = siteDomain = siteHost = null;
   if (!retry) host3 = '';
   if (!u?.href) {
-    category = GLOBAL;
+    categories = [category = GLOBAL];
   } else if (u.protocol === 'file:') {
-    category = 'file:';
+    categories = [category = 'file:'];
   } else if (u.protocol === location.protocol) {
     category = STYLUS_CATEGORY;
+    categories = ['stylus'];
   } else {
-    const parts = u.hostname.replace(/\.(?:com?|org)(\.\w{2,3})$/, '$1').split('.');
-    const [tld, main = u.hostname, third, fourth] = parts.reverse();
+    const h = u.hostname;
+    const parts = h.replace(/\.(?:com?|org)(\.\w{2,3})$/, '$1').split('.');
+    const [tld, main = h, third, fourth] = parts.reverse();
     const keepTld = retry !== 1 && !(
       tld === 'com' ||
       tld === 'org' && main !== 'userstyles'
@@ -563,9 +564,12 @@ function calcCategory({retry} = {}) {
     );
     category = (keepThird && `${third}.` || '') + main + (keepTld || keepThird ? `.${tld}` : '');
     if (keepThird) host3 = category;
-    siteName = main;
-    siteDomain = u.hostname.split('.').slice(parts.length - 2).join('.'); // keeps `co.uk`
-    siteHost = u.hostname;
+    categories = [...new Set([
+      category,
+      main,
+      h.split('.').slice(parts.length - 2).join('.'), // keeps `co.uk`
+      h,
+    ])];
   }
   rxCategory = new RegExp(`\\b${stringAsRegExpStr(category)}\\b`, 'i');
   return category !== old;
@@ -573,10 +577,7 @@ function calcCategory({retry} = {}) {
 
 async function fetchIndex() {
   const elNote = $id('pct').firstChild;
-  const jobs = [
-    [INDEX_URL, 'uso', false, v => v.f === 'uso'],
-    [USW_INDEX_URL, 'usw', 'data'],
-  ].map(fetchIndexJob);
+  const jobs = [INDEX_URL, USW_INDEX_URL].map(fetchIndexJob);
   indexing = Promise.all(jobs).then(() => {
     indexing = null;
     elNote.style.opacity = 0;
@@ -586,13 +587,16 @@ async function fetchIndex() {
   await new Promise((resolve, reject) => {
     for (const job of jobs) job.then(resolve, reject);
   });
-  return index || [];
 }
 
-async function fetchIndexJob([url, prefix, prop, filter]) {
+async function fetchIndexJob(url, jobIndex) {
+  const isUSW = jobIndex === 1;
+  const type = isUSW ? 'usw' : 'uso';
+  const rxStrip = isUSW && /^\W+$|^[*.:/]+|["()|+]|https?\W*|[:,/# \t].*$|\.?\*\/?$/g;
+  const rxToGlobal = isUSW && /^(20[0-3]\d|\d{1,3}|all|any|example(\.com)?|a+|\w)$|[*^?<>{}$\\]/;
   let el = $create('div', {title: url});
   $id('pct').append(el);
-  onConnect[prefix] = port => {
+  onConnect[type] = port => {
     port.onMessage.addListener(([done, total]) => {
       if (!el) return;
       el.textContent = total
@@ -601,11 +605,21 @@ async function fetchIndexJob([url, prefix, prop, filter]) {
     });
   };
   for (let triesLeft = 3; triesLeft--;) {
-    let res = await API.util.download(url, {port: prefix}).catch(console.error);
-    if (res && (res = tryJSONparse(res)) && Array.isArray(prop ? res = res[prop] : res)) {
-      if (filter) res = res.filter(filter);
-      for (const v of res) v.i = `${prefix}-${v.i}`;
-      index = index?.concat(res) || res;
+    let res = await API.util.download(url, {port: type}).catch(console.error);
+    if (res && (res = tryJSONparse(res.replace(/("i":)(\d+)/g, `$1"${type}-$2"`)))
+    && Array.isArray(isUSW ? res = res.data : res)) {
+      index ||= {__proto__: null};
+      for (const /**@type{IndexEntry}*/v of res) {
+        if (!isUSW && v.f !== type) continue;
+        let c = v.c;
+        if (isUSW && c && (c = c.toLowerCase().replace(rxStrip, ''))) {
+          if (rxToGlobal.test(c)) c = '';
+          else if (c.includes('clngdbkpkpeebahjckkjfobafhncgmne')
+            || c.includes('chrome-extension')) c = 'stylus';
+          if (!__.TEST) v.c = '';
+        }
+        (index[c || GLOBAL] ||= []).push(v);
+      }
       break;
     }
     // CDN weirdly fails the first time, so we'll retry
@@ -616,35 +630,30 @@ async function fetchIndexJob([url, prefix, prop, filter]) {
 }
 
 async function search({retry} = {}) {
+  const hasQuery = query.length;
   // Forget the less specific category that was chosen while one of the indexes was still loading
   if (!retry) calcCategory();
-  return retry && !query.length && !calcCategory({retry})
-    ? []
-    : (index || await fetchIndex()).filter(isResultMatching).sort(comparator);
-}
-
-function isResultMatching(res) {
-  const {c} = res;
-  let bias;
-  return (bias =
-    c === category ||
-    (c === siteName || c === siteDomain || c === siteHost) &&
-      (host3 ? 2 + !res.n.includes(host3) : c !== siteName || 2) ||
-    (category === STYLUS_CATEGORY
-      ? c === 'stylus' // USW
-      : c === GLOBAL && searchGlobals &&
-        (query.length || rxCategory.test(res.n))
-    )
-  ) && query.every(isInHaystack, res)
-    && (res._bias = bias);
-}
-
-/**
- * @this {IndexEntry} haystack
- * @param {RegExp} q
- */
-function isInHaystack(q) {
-  return q.test(this.n);
+  if (retry && !hasQuery && !calcCategory({retry})
+  || !index && (await fetchIndex(), !index))
+    return [];
+  const globalIndex = searchGlobals ? categories.push(GLOBAL) - 1 : -1;
+  const found = [];
+  for (let ci = 0; ci < categories.length; ci++) {
+    nextItem: for (const item of index[categories[ci]] || []) {
+      const bias = ci === 0 || (
+        ci === globalIndex ? hasQuery || rxCategory.test(item.n) :
+          host3 ? 2 + !item.n.includes(host3) :
+            ci !== 2 || 2
+      );
+      if (!bias) continue;
+      if (hasQuery) for (const q of query) if (!q.test(this.n)) continue nextItem;
+      item._bias = +bias;
+      found.push(item);
+    }
+  }
+  if (searchGlobals)
+    categories.pop();
+  return found.sort(comparator);
 }
 
 /**

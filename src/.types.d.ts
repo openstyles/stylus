@@ -20,6 +20,7 @@ declare var __: {
   KEEP_ALIVE: <T>(job: T) => T,
   MV3: boolean,
   PAGE_BG: 'background' | 'sw',
+  TEST: boolean,
   THEMES: Record<string, string>,
   ZIP: boolean,
 }

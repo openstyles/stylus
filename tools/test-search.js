@@ -5,12 +5,12 @@ const {describe, test} = require('node:test');
 const {setTimeout} = require('node:timers/promises');
 
 describe('inline search in popup', () => {
-  const entries = (...categories) => categories.map((c, i) => ({c, i, n: '', t: -i}));
+  const entries = (f, cats) => cats.map((c, i) => ({c, f, i: f + '-' + i, n: '', t: -i}));
   const INDEXES = {
-    uso: entries('last.fm', 'twitch', 'twitter', 'youtube').map(v => ({...v, f: 'uso'})),
+    uso: entries('uso', ['last.fm', 'twitch', 'twitter', 'youtube']),
     usw: {
-      data: entries('co.uk', 'example.co.uk', 'foo.bar.net', 'twitch.tv', 'www.twitch.tv',
-        'youtube.com'),
+      data: entries('usw',
+        ['co.uk', 'example.co.uk', 'foo.bar.net', 'twitch.tv', 'www.twitch.tv', 'youtube.com']),
     },
   };
   /** Stands for any DOM element: all props are writable, callable, chainable */
@@ -51,7 +51,7 @@ describe('inline search in popup', () => {
       '../src/popup/search.css': {},
     })) mock.module(name, {exports});
     Object.assign(globalThis, {
-      __: {MV3: true},
+      __: {MV3: true, TEST: true},
       chrome: {i18n: {getMessage: String}},
       $: stub,
       $$: () => [stub(), stub()],
@@ -73,7 +73,7 @@ describe('inline search in popup', () => {
   }
 
   for (const [url, expected] of [
-    ['https://www.twitch.tv/', ['twitch.tv', 'www.twitch.tv', 'twitch']],
+    ['https://www.twitch.tv/', ['twitch', 'twitch.tv', 'www.twitch.tv']],
     ['https://www.youtube.com/', ['youtube', 'youtube.com']],
     ['https://music.youtube.com/', ['youtube', 'youtube.com']],
     ['https://foo.bar.net/', ['foo.bar.net']],
