@@ -253,6 +253,7 @@ async function start({keepYears} = {}) {
   } catch (reason) {
     error(reason);
   }
+  $toggleDataset(dom.container, 'found', results.length);
 }
 
 function resetUI() {

@@ -49,6 +49,17 @@ html:not(.search-results-shown) {
     var(--c85) calc(100% - 30px)) /* stop at the bottom nav */;
   padding: 0 var(--outer-padding);
   border-top: 1px solid var(--c80);
+  &:not([data-found]) {
+    > :not(#search-params),
+    #search-years,
+    .select-wrapper {
+      display: none !important;
+    }
+    #search-params {
+      margin-top: 0;
+      margin-bottom: var(--t);
+    }
+  }
 }
 
 #search-results-error {
