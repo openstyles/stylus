@@ -17,16 +17,14 @@ import './popup.css';
 
 const WRITE_FRAME_SEL = '.match:not([data-frame-id="0"]):not(.dupe)';
 const UNREACHABLE = 'unreachable';
-const isFullscreenPopup = MOBILE
-  && innerWidth > screen.availWidth - 200
-  && innerHeight > screen.availHeight - 200;
+const isFullscreenWidth = MOBILE && innerWidth > .8 * screen.availWidth;
 export let tabId;
 export let tabUrl;
 export let tabUrlSupported;
 export let isBlocked;
-let prevHeight = Math.max(innerHeight, 150);
+let resized;
 
-if (!isFullscreenPopup && window === top)
+if (!isFullscreenWidth && window === top)
   window.on('resize', onWindowResize);
 
 (async function init(data, port) {
@@ -34,6 +32,9 @@ if (!isFullscreenPopup && window === top)
   initPopup(data);
   showStyles(data);
   initHotkeys(data);
+  if (!resized && isFullscreenWidth && window === top
+  && (await new Promise(requestAnimationFrame), !resized))
+    setPopupHeight('var(--100dvh)');
   if (port) // re-entry from connectPort()
     return;
   if (urlParams.has(pSideFinder)) openStyleFinder();
@@ -58,15 +59,21 @@ prefs.subscribe('disableAll', (key, val) => {
     t(val ? 'disableAllStylesOff' : 'genericEnabledLabel');
 }, true);
 
-function onWindowResize() {
-  const h = innerHeight;
-  if (h > prevHeight
-  && document.body.clientHeight > h + 1/*rounding errors in CSS*/) {
-    window.off('resize', onWindowResize);
+/** Checks if the popup is auto-sized which happens both on desktop & mobile (Vivaldi etc.) */
+async function onWindowResize() {
+  await new Promise(requestAnimationFrame);
+  const root = document.documentElement;
+  const h = root.clientHeight;
+  // Ignoring random small heights in desktop Firefox as it progressively resizes the popup
+  if ((!FIREFOX || isFullscreenWidth || h > 300) && root.scrollHeight > h) {
     // -1px for old Chrome which leaves empty space in place of scrollbar that we hide here
-    document.body.style.maxHeight = h - (CHROME < 125) + 'px';
+    setPopupHeight(h - (CHROME < 125) + 'px');
   }
-  prevHeight = h;
+}
+
+function setPopupHeight(h) {
+  window.off('resize', onWindowResize);
+  resized = document.body.style.maxHeight = h;
 }
 
 /** @param {PopupData} data */
@@ -77,7 +84,7 @@ async function initPopup({frames, ping0, tab, urlSupported}) {
     $rootCL.remove(UNREACHABLE, 'search-results-shown');
     $('#write-style').textContent = '';
   } else {
-    if (isFullscreenPopup || isSidebar) {
+    if (isFullscreenWidth || isSidebar) {
       $rootCL.add('maximized');
     } else {
       const kPopupWidth = 'popupWidth';
