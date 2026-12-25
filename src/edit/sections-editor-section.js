@@ -1,7 +1,5 @@
 import {CodeMirror} from '@/cm';
-import {
-  kCodeMirror, kEditorSettings, pArrowKeysTraverse, pFavicons, pLintReportDelay,
-} from '@/js/consts';
+import {kCodeMirror, pArrowKeysTraverse, pFavicons, pLintReportDelay} from '@/js/consts';
 import {$root, $rootCL, $toggleDataset} from '@/js/dom';
 import {setupLivePrefs} from '@/js/dom-prefs';
 import {template} from '@/js/localization';
@@ -230,9 +228,10 @@ export default class EditorSection {
         } else if (cls === 'remove-applies-to') {
           this.removeTarget(trg);
         } else if (!this.ati && (tmp = el.closest('label'))) {
-          const chk = template[kEditorSettings].$('#editor\\.targetsFirst');
+          const chk = $('#editor\\.targetsFirst');
           const chkLabel = chk.closest('label').cloneNode(true);
           const ati = this.ati = helpPopup.show(chkLabel, tmp.title, {}, 'ati');
+          chkLabel.className += ' flex center-items';
           ati.onClose.add(() => delete this.ati);
           setupLivePrefs(chkLabel);
         }
