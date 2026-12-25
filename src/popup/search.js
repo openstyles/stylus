@@ -651,7 +651,7 @@ async function search({retry} = {}) {
             ci !== 2 || 2
       );
       if (!bias) continue;
-      if (hasQuery) for (const q of query) if (!q.test(this.n)) continue nextItem;
+      if (hasQuery) for (const q of query) if (!q.test(item.n)) continue nextItem;
       item._bias = +bias;
       found.push(item);
     }

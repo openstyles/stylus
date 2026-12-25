@@ -5,7 +5,7 @@ const {describe, test} = require('node:test');
 const {setTimeout} = require('node:timers/promises');
 
 describe('inline search in popup', () => {
-  const entries = (f, cats) => cats.map((c, i) => ({c, f, i: f + '-' + i, n: '', t: -i}));
+  const entries = (f, cats) => cats.map((c, i) => ({c, f, i: f + '-' + i, n: f, t: -i}));
   const INDEXES = {
     uso: entries('uso', ['last.fm', 'twitch', 'twitter', 'youtube']),
     usw: {
@@ -21,7 +21,8 @@ describe('inline search in popup', () => {
     apply: stub,
   });
 
-  async function search(url, firstIndex, {mock}) {
+  async function search(url, firstIndex, {mock}, text) {
+    const elQuery = stub();
     let shown = [];
     let usoDone, uswDone;
     const styleFinder = {};
@@ -55,7 +56,7 @@ describe('inline search in popup', () => {
       chrome: {i18n: {getMessage: String}},
       $: stub,
       $$: () => [stub(), stub()],
-      $id: stub,
+      $id: id => id === 'search-query' ? elQuery : stub(),
       document: stub(),
       window: stub(),
       location: {protocol: 'chrome-extension:'},
@@ -69,6 +70,11 @@ describe('inline search in popup', () => {
     shown = [];
     second();
     await setTimeout();
+    if (text) {
+      shown = [];
+      elQuery.oninput.call({value: text});
+      await setTimeout();
+    }
     return shown.map(el => el._result.c);
   }
 
@@ -86,4 +92,9 @@ describe('inline search in popup', () => {
       });
     }
   }
+
+  test('typed text filters the results by name', async ctx => {
+    assert.deepEqual(await search('https://www.twitch.tv/', 'uso', ctx, 'usw'),
+      ['twitch.tv', 'www.twitch.tv']);
+  });
 });
