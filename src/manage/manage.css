@@ -107,8 +107,6 @@ h1 {
   details[open] + main {
     $btnTextX: 26px;
     button.icon {
-      display: flex;
-      align-items: center;
       padding-left: $btnTextX;
       position: relative;
       &::before {
@@ -116,7 +114,7 @@ h1 {
       }
       i, svg {
         position: absolute;
-        margin-top: -1px;
+        margin-top: -3px;
         left: 3px;
       }
     }
