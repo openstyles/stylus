@@ -6,7 +6,7 @@ import {styleMap} from './util';
 
 const BAD_MATCHER = /^$/;
 const EXT_RE = /\bextension\b/;
-const GLOB_RE = /^(\*|[\w-]+):\/\/(\*\.)?([\w.]+\/.*)/;
+const GLOB_RE = /^(\*|[\w-]+):\/\/(\*\.)?([-\w.]+(?::\d+)?\/.*)/;
 /** @type {Map<string,RegExp>} */
 const cache = new Map();
 /** @type {Set<string>} */
@@ -23,7 +23,7 @@ function buildOverrideRe(text) {
   return '^' +
     (match[1] === '*' ? '[\\w-]+' : match[1]) +
     '://' +
-    (match[2] ? '(?:[\\w.]+\\.)?' : '') +
+    (match[2] ? '(?:[-\\w.]+\\.)?' : '') +
     globAsRegExpStr(match[3]) +
     '$';
 }
