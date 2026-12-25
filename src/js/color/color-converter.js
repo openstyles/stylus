@@ -102,10 +102,10 @@ class Color {
         : 0x10000 + (x / 0x11 << 12) + (y / 0x11 << 8) + (z / 0x11 << 4) + aa / 0x11;
       color = '#' + color.toString(16).slice(1, a < 1 ? undefined : type ? -2 : -1);
       if ((upper == null || upper === HEX_RETAIN_CASE ? mod : upper) && (
-        x & 15 > 9 || x >= 160 ||
-        y & 15 > 9 || y >= 160 ||
-        z & 15 > 9 || z >= 160 ||
-        a < 1 && (aa & 15 > 9 || aa >= 160)
+        (x & 15) > 9 || x >= 160 ||
+        (y & 15) > 9 || y >= 160 ||
+        (z & 15) > 9 || z >= 160 ||
+        a < 1 && ((aa & 15) > 9 || aa >= 160)
       )) color = color.toUpperCase();
     } else if ((
       color = type === COLOR_RGB ? 'rgb'
