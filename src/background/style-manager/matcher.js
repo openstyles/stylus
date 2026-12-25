@@ -132,9 +132,8 @@ function urlMatchDomain(d) {
 
 /** @this {MatchQuery} */
 export function urlMatchOverride(e) {
-  const re = cache.get(e) || compile(buildOverrideRe(e));
-  re.lastIndex = 0; // the cached regexp is stateful if the user specified `g` or `y` flag
-  return re.test(this.urlWithoutParams ??= this.url.split(/[?#]/, 1)[0]);
+  return (cache.get(e) || compile(buildOverrideRe(e)))
+    .test(this.urlWithoutParams ??= this.url.split(/[?#]/, 1)[0]);
 }
 
 /** @this {MatchQuery} */
