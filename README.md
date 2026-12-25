@@ -54,11 +54,11 @@ Stylus is a browser extension to restyle the websites via CSS themes, compatible
 
 ## Releases
 
-1. [Chrome Web Store](https://chromewebstore.google.com/detail/stylus/clngdbkpkpeebahjckkjfobafhncgmne) or [beta](https://chromewebstore.google.com/detail/stylus-beta/apmmpaebfobifelkijhaljbmpcgbjbdo)<br>for modern Chrome (v128+) and Chromium-based browsers like Brave, Opera, Vivaldi.
+1. [Chrome Web Store](https://chromewebstore.google.com/detail/stylus/clngdbkpkpeebahjckkjfobafhncgmne) or [beta](https://chromewebstore.google.com/detail/stylus-beta/apmmpaebfobifelkijhaljbmpcgbjbdo)<br>for modern Chrome (v128+) and Chromiums like Edge, Brave, Opera, Vivaldi.
 
-2. [Mozilla addons](https://addons.mozilla.org/firefox/addon/styl-us/) or [beta](https://github.com/openstyles/stylus/releases) (as an xpi file)<br>for Firefox and any Gecko-based browser.
+2. [Mozilla addons](https://addons.mozilla.org/firefox/addon/styl-us/)<br>for Firefox and any Gecko-based browser.
 
-3. [Zip file](https://github.com/openstyles/stylus/releases) with `-mv2` suffix to _load as an unpacked extension_<br>for older Chromium-based browsers which only support ManifestV2 version.
+3. [Zip file](https://github.com/openstyles/stylus/releases) to load as an unpacked/temporary extension ([instruction](https://github.com/openstyles/stylus/wiki/Install-Stylus-from-GitHub)). The `-mv2` suffix is for older Chromium-based browsers which only support ManifestV2 version.
 
 ## Pre-release test builds (nightlies) [![badge](https://github.com/openstyles/stylus/actions/workflows/ci.yml/badge.svg)](https://github.com/openstyles/stylus/actions/workflows/ci.yml)
 
@@ -76,6 +76,6 @@ Stylus is a browser extension to restyle the websites via CSS themes, compatible
 
 ## License: [GPLv3](./LICENSE)
 
-* Copyright &copy; 2017-2025 [Stylus Team](https://github.com/openstyles/stylus/graphs/contributors)
+* Copyright &copy; 2017-2026 [Stylus Team](https://github.com/openstyles/stylus/graphs/contributors)
 * Copyright &copy; 2005-2014 [Jason Barnabe](jason.barnabe@gmail.com) for the ever diminishing parts of the original [Stylish](https://github.com/stylish-userstyles/stylish/).
 * Licenses of modified external libraries: [vendor-overwrites](./src/vendor-overwrites).

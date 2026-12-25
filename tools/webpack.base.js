@@ -88,41 +88,56 @@ const moduleRules = [
   ...patchLESS,
 ].filter(Boolean);
 
-const [terserOwn, terserVendor] = [true, false].map(isOwn => new TerserPlugin({
-  [isOwn ? 'exclude' : 'include']: /^less|codemirror|csslint|parserlib|beautify|jsonlint|webdav/,
+const getTerserConfig = (isOwn, opts, mangle = !isOwn) => new TerserPlugin({
+  ...opts,
   extractComments: false,
   terserOptions: {
     ecma: MV3 ? 2024 : 2017,
     compress: {
       /** Used in own code but also in cm/*.js that goes into codemirror.js */
       global_defs: Object.fromEntries(ALIASES.map(e => ['@' + e[0], e[1]])),
-      join_vars: !isOwn,
+      join_vars: mangle,
       pure_getters: true,
       reduce_funcs: false,
-      sequences: !isOwn,
+      sequences: mangle,
       unsafe_arrows: isOwn,
       passes: 2, // adds one second but drops debugging artifacts like 0; in place if __.DEBUGLOG
       ...isOwn && {
         builtins_ecma: MV3 ? 2024 : 2017,
         builtins_pure: true,
-        lhs_constants: !isOwn,
+        lhs_constants: mangle,
       },
     },
     format: {
       ascii_only: false,
-      beautify: isOwn, // line numbers in bug reports + no delay in devtools to auto-prettify
+      beautify: !mangle, // line numbers in bug reports + no delay in devtools to auto-prettify
       indent_level: 2,
       wrap_func_args: false,
     },
     mangle: {
       keep_classnames: true,
-      ...isOwn && {
+      ...isOwn && !mangle && {
         keep_fnames: /^(?!(__)?webpack|onScriptComplete)/i,
         reserved: isOwn ? new Set() : null,
       },
     },
   },
-}));
+});
+const rxContent = /apply/;
+const rxVendors = /^less|codemirror|csslint|parserlib|beautify|jsonlint|webdav/;
+const MINIMIZER = DEV ? [] : [
+  getTerserConfig(true, {exclude: RegExp(rxVendors.source + '|' + rxContent.source)}),
+  getTerserConfig(true, {include: rxContent}, true),
+  getTerserConfig(false, {include: rxVendors}),
+  new CssMinimizerPlugin({
+    minimizerOptions: {
+      preset: ['lite', {
+        minifySelectors: true,
+        normalizeWhitespace: false,
+      }],
+    },
+  }),
+];
 
 /**
  * @return {import('webpack/types').Configuration}
@@ -159,18 +174,7 @@ const getBaseConfig = ({entry, vars} = {}) => ({
     concatenateModules: true, // makes DEV code run faster
     chunkIds: false,
     mangleExports: false,
-    minimizer: DEV ? [] : [
-      terserOwn,
-      terserVendor,
-      new CssMinimizerPlugin({
-        minimizerOptions: {
-          preset: ['lite', {
-            minifySelectors: true,
-            normalizeWhitespace: false,
-          }],
-        },
-      }),
-    ].filter(Boolean),
+    minimizer: MINIMIZER,
   },
   resolve: {
     alias: {
