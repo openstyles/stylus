@@ -80,6 +80,17 @@ describe('beautify-css-mod', () => {
     assert.ok(output.includes('x: 0; // property\n} // rule\n.b {'));
   });
 
+  test('unclosed blocks do not add indentation on each run', () => {
+    for (const css of ['a{color:red', '@media print{a{color:red}',
+      '@-moz-document domain("x"){a{color:red}']) {
+      const output = beautify(css);
+      assert.ok(!/^\s/.test(output), JSON.stringify(output));
+      assert.equal(beautify(output), output);
+    }
+    const indented = beautify('  a{color:red}');
+    assert.ok(indented.startsWith('  a {'), indented);
+    assert.equal(beautify(indented), indented);
+  });
   test('declarations and string contents', () => {
     const css = '.a{color:var(--color, red);content:"{;})";background:url("data:x;y:z")}';
     const output = beautify(css);
