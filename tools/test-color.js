@@ -185,4 +185,46 @@ describe('color-view', async () => {
     cm._handlers.changes(cm, [{from: {line: 0, ch: 7}, to: {line: 0, ch: 10}}]);
     assert.match(cm._swatchEls[0][0].style, /:tan$/);
   });
+
+  /** Runs `worker` the way CodeMirror runs its background highlighter */
+  async function highlight(cm, worker) {
+    cm.state.highlight.set(0, worker);
+    await new Promise(resolve => setTimeout(resolve, 20));
+  }
+  const RED = {
+    text: 'color: red;',
+    styles: [1, 5, 'property', 6, null, 7, null, 10, 'keyword', 11, null],
+    commented: [1, 11, 'comment'],
+  };
+  const getColors = cm => cm._lines.map(l => l.markedSpans.map(s => s.marker.color).join());
+
+  test('first line below the viewport gets a swatch when the editor opens', async () => {
+    const cm = makeMockCm([RED, {text: RED.text}, {text: RED.text}]);
+    cm.display.viewTo = cm.doc.highlightFrontier = 1;
+    initColorView(cm, {popup: {}});
+    await highlight(cm, () => {
+      for (const line of cm._lines) line.styles = RED.styles;
+      cm.doc.highlightFrontier = cm.doc.size;
+    });
+    assert.deepEqual(getColors(cm), ['red', 'red', 'red']);
+  });
+
+  test('toggling a comment updates swatches in the lines inside it', async () => {
+    const cm = makeMockCm([{text: '', styles: [1]}, RED, RED, {text: '', styles: [1]}]);
+    initColorView(cm, {popup: {}});
+    assert.deepEqual(getColors(cm), ['', 'red', 'red', '']);
+    for (const [text, styles, expected] of [
+      ['/*', RED.commented, ['', '', '', '']],
+      ['', RED.styles, ['', 'red', 'red', '']],
+    ]) {
+      cm._lines[0].text = text;
+      cm._handlers.changes(cm, [{from: {line: 0, ch: 0}, to: {line: 0, ch: text.length}}]);
+      cm.doc.highlightFrontier = 0;
+      await highlight(cm, () => {
+        cm._lines[1].styles = cm._lines[2].styles = styles;
+        cm.doc.highlightFrontier = cm.doc.size;
+      });
+      assert.deepEqual(getColors(cm), expected);
+    }
+  });
 });

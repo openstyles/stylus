@@ -30,6 +30,8 @@ const CM_EVENTS = {
     if (info.length === 1 && info[0].origin === 'setValue') {
       colorizeAll(state);
     } else {
+      for (const {from: {line}} of info)
+        state.from = Math.min(state.from ?? line, line);
       colorizeChanges(state, info);
     }
   },
@@ -159,9 +161,11 @@ function colorizeInvisible() {
     const {cm} = state;
     const {display, doc} = cm;
     const {viewFrom, viewTo} = display;
-    const size = doc.size;
+    const {size, highlightFrontier: frontier} = doc;
     const hlw = cmHighlightWorkers.get(cm);
-    let line = state.line || 0;
+    /** An edit may change the context of the lines after it e.g. when toggling a comment */
+    const from = Math.min(state.from ?? size, frontier < viewTo ? frontier : size);
+    let line = Math.min(state.line || 0, from);
     let stopped;
     if (!cm.curOp) {
       cmsStarted.push(cm);
@@ -169,13 +173,15 @@ function colorizeInvisible() {
     }
     generation++;
     state.stopAt = performance.now() + cm.options.workTime;
+    if (frontier < viewTo) stopped = hlw?.();
     cm.eachLine(line--, size, lh => {
       ++line;
-      if (line < viewFrom || line >= viewTo || line > doc.highlightFrontier)
-        return (lh.styles || (stopped = hlw()) && lh.styles)
+      if (line < viewFrom || line >= viewTo || line >= from)
+        return (lh.styles || (stopped = hlw(), lh.styles))
           && colorizeLineViaStyles(state, line, lh) && (stopped = true);
     });
     updateMarkers(state);
+    state.from = stopped ? Math.max(from, line) : null;
     if (stopped) {
       state.line = line;
       const i = jobsInvisible.indexOf(state);
