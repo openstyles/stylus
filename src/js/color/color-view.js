@@ -1,5 +1,8 @@
 import {CodeMirror} from '@/cm';
-import {COLOR_HSL, COLOR_HWB, COLOR_RGB, CP, SWATCH_CLS, SWATCH_PROP} from '@/js/consts';
+import {
+  BIT_COLOR_PCT_X, BIT_COLOR_PCT_Y, BIT_COLOR_PCT_Z, COLOR_HSL, COLOR_HWB, COLOR_RGB, CP,
+  SWATCH_CLS, SWATCH_PROP,
+} from '@/js/consts';
 import {CHROME, FIREFOX} from '@/js/ua';
 import Color, {parseColorFunc} from './color-converter';
 import ColorPicker from './color-picker';
@@ -17,8 +20,7 @@ const cmHighlightWorkers = new WeakMap();
 const rxNonWord = /\W|$/iy;
 let timerChanges, timerInvisible;
 let generation = 0;
-/** @type {RegExp} */
-let RX_UNSUPPORTED;
+let convertHwb, convertMixedPct;
 let maxRenderChunkSize = 100;
 
 //#endregion
@@ -70,18 +72,9 @@ class ColorSwatcher {
     this.markersToRemove = [];
     this.markersToRepaint = [];
     this.popup = ColorPicker(cm);
-    if (RX_UNSUPPORTED === undefined && !__.MV3 && (CHROME < 125 || FIREFOX < 128)) {
-      RX_UNSUPPORTED = [
-        ['#abcd', '#(.{4}){1,2}$'],
-        ['hwb(1 0% 0%)', '^hwb\\('],
-        ['rgb(1e2,0,0)', '\\de'],
-        ['rgb(1.5,0,0)', String.raw`^rgba?\((([^,]+,){0,2}[^,]*\.|(\s*\S+\s+){0,2}\S*\.)`],
-        ['rgb(1,2,3,.5)', '[^a]\\(([^,]+,){3}'],
-        ['rgb(1,2,3,50%)', String.raw`\((([^,]+,){3}|(\s*\S+[\s/]+){3}).*?%`],
-        ['rgb(1 2 3 / 1)', '^[^,]+$'],
-        ['hsl(1turn, 2%, 3%)', 'deg|g?rad|turn'],
-      ].map(e => !CSS.supports('color', e[0]) && e[1]).filter(Boolean).join('|') || null;
-      RX_UNSUPPORTED &&= new RegExp(RX_UNSUPPORTED, 'i');
+    if (convertHwb == null && !__.MV3 && (CHROME < 125 || FIREFOX < 128)) {
+      convertHwb = !CSS.supports('color', 'hwb(1 0% 0%)');
+      convertMixedPct = !CSS.supports('color', 'rgb(1,2%,3)');
     }
     this.colorize();
     for (const name in CM_EVENTS)
@@ -393,8 +386,15 @@ function colorizeLineViaStyles(state, line, lineHandle) {
     marker.attributes = func && !parsedColor && DUMB_ATTRS;
     marker.color = color;
     marker.css = SWATCH_PROP + ':' + (
-      parsedColor && RX_UNSUPPORTED?.test(color)
-        ? parsedColor.toString(COLOR_RGB)
+      !__.MV3 && parsedColor && (funcType === COLOR_HWB
+        ? convertHwb
+        : funcType && convertMixedPct && (
+          v = parsedColor.mod,
+          !!(v & BIT_COLOR_PCT_X) +
+          !!(v & BIT_COLOR_PCT_Y) +
+          !!(v & BIT_COLOR_PCT_Z)
+        ) % 3
+      ) ? parsedColor.toString(COLOR_RGB)
         : color
     );
     marker.len = end - start;
