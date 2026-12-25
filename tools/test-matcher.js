@@ -44,6 +44,9 @@ describe('style inclusions/exclusions', () => {
       'http://www.example.com:8080/': true,
       'http://example.com/': false,
     });
+    check('*://*.example.com:80:80/*', { // not a valid host so `*.` isn't special
+      'http://example.com:80:80/': false,
+    });
   });
 
   test('regexp with g/y flag gives the same result each time', () => {
