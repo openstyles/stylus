@@ -236,13 +236,15 @@ export default function SourceEditor() {
   }
 
   async function saveTemplate() {
-    const res = await messageBox.alert(t('usercssReplaceTemplateConfirmation'), {
+    const res = await messageBox.show({
+      contents: t('usercssReplaceTemplateConfirmation'),
+      className: 'center',
       buttons: [t('confirmYes'), t('confirmNo'), {
         textContent: t('genericResetLabel'),
         title: t('restoreTemplate'),
       }],
     });
-    if (res.enter || res.button !== 1) {
+    if (res.enter || res.button === 0 || res.button === 2) {
       const key = LZ_KEY.usercssTemplate;
       const code = res.button === 2 ? DEFAULT_TEMPLATE : cm.getValue();
       await setLZValue(key, code);
