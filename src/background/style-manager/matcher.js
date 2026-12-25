@@ -40,7 +40,7 @@ function compile(text) {
     } else {
       re = text;
       text = text[0]; // use the whole string as a key for the cache map
-      re = new RegExp(re[1], re[2]);
+      re = new RegExp(re[1], re[2].includes('i') ? 'i' : '');
     }
   } catch {
     re = BAD_MATCHER;

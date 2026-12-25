@@ -30,7 +30,7 @@ export const tryURL = URL.parse || !__.MV3 && (url => {
 export const globAsRegExpStr = s => s.replace(/[{}()[\]\\.+*?^$|]/g, '\\$&')
   .replace(/(^|[^\\])\\\*/g, '$1.*')
   .replace(/\\\\\\\*/g, '\\*');
-export const RX_MAYBE_REGEXP = /^\s*\/(.+?)\/([simguy]*)\s*$/;
+export const RX_MAYBE_REGEXP = /^\s*\/(.+?)\/([a-z]*)\s*$/;
 export const urlParams = __.ENTRY === true && new URLSearchParams(location.search);
 export const isSidebar = __.ENTRY === true && urlParams.has(kSidebar);
 
