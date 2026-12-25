@@ -6,7 +6,7 @@ import {styleMap} from './util';
 
 const BAD_MATCHER = /^$/;
 const EXT_RE = /\bextension\b/;
-const GLOB_RE = /^(\*|[\w-]+):\/\/(\*\.)?([\w.]+\/.*)/;
+const GLOB_RE = /^(\*|[\w-]+):\/\/(\*\.)?([-\w.:]+\/.*)/;
 /** @type {Map<string,RegExp>} */
 const cache = new Map();
 /** @type {Set<string>} */
@@ -23,7 +23,7 @@ function buildOverrideRe(text) {
   return '^' +
     (match[1] === '*' ? '[\\w-]+' : match[1]) +
     '://' +
-    (match[2] ? '(?:[\\w.]+\\.)?' : '') +
+    (match[2] ? '(?:[-\\w.]+\\.)?' : '') +
     globAsRegExpStr(match[3]) +
     '$';
 }
@@ -132,8 +132,9 @@ function urlMatchDomain(d) {
 
 /** @this {MatchQuery} */
 export function urlMatchOverride(e) {
-  return (cache.get(e) || compile(buildOverrideRe(e)))
-    .test(this.urlWithoutParams ??= this.url.split(/[?#]/, 1)[0]);
+  const re = cache.get(e) || compile(buildOverrideRe(e));
+  re.lastIndex = 0; // the cached regexp is stateful if the user specified `g` or `y` flag
+  return re.test(this.urlWithoutParams ??= this.url.split(/[?#]/, 1)[0]);
 }
 
 /** @this {MatchQuery} */
