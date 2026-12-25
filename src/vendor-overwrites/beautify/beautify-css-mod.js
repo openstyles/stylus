@@ -316,7 +316,8 @@ export default (function() {
         }
 
         // printer
-        var basebaseIndentString = source_text.match(/^[\t ]*/)[0];
+        var leadingIndentString = source_text.match(/^[\t ]*/)[0];
+        var basebaseIndentString = leadingIndentString;
         var singleIndent = new Array(indentSize + 1).join(indentCharacter);
         var indentLevel = 0;
         var nestedLevel = 0;
@@ -633,10 +634,9 @@ export default (function() {
         }
 
 
-        var sweetCode = '';
-        if (basebaseIndentString) {
-            sweetCode += basebaseIndentString;
-        }
+        // the input's own leading indent: basebaseIndentString is the current indent,
+        // which doesn't return to its initial value after an unclosed block
+        var sweetCode = leadingIndentString;
 
         sweetCode += output.join('').replace(/\s+$/, '');
 
