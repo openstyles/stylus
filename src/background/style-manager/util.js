@@ -23,7 +23,7 @@ export const orderWrap = {
 
 export function calcRemoteId({md5Url, updateUrl, [UCD]: ucd} = {}) {
   let id;
-  id = (id = /\d+/.test(md5Url) || URLS.extractUsoaId(updateUrl)) && `uso-${id}`
+  id = (id = /\d+/.exec(md5Url) || URLS.extractUsoaId(updateUrl)) && `uso-${id}`
     || (id = URLS.extractUswId(updateUrl)) && `usw-${id}`
     || '';
   return id && [
