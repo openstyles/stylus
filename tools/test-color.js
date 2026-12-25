@@ -60,6 +60,17 @@ describe('color-converter', () => {
     assert.equal(conv('rgb(25%, 50%, 75%)', 2), 'rgb(25%, 50%, 75%)');
   });
 
+  test('hex letter case', () => {
+    const conv = (str, hexUppercase) => Color.parse(str).toString(1/*COLOR_HEX*/, {hexUppercase});
+    for (const upper of ['#0A0A0A', '#2C3E50', '#1A2B3C', '#ABC', '#0000000A', '#123456']) {
+      const lower = upper.toLowerCase();
+      assert.equal(conv(lower, 1), upper);
+      assert.equal(conv(upper, 0), lower);
+      assert.equal(conv(upper, 2/*HEX_RETAIN_CASE*/), upper);
+      assert.equal(conv(lower, 2/*HEX_RETAIN_CASE*/), lower);
+    }
+  });
+
   test('picker round trip through HSV', () => {
     const pick = (str, type) => Color.parse(str).toHSV().to(type).toString(type, {round: true});
     assert.equal(pick('hsl(200, 50%, 50%)', 2), 'rgb(64, 149, 191)');
