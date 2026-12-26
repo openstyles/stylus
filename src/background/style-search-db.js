@@ -53,7 +53,7 @@ export function searchDb({query, mode, ids}) {
   } else if (mode in MODES) {
     const modeHandler = MODES[mode];
     const m = /^\/(.+?)\/([a-z]*)$/.exec(query);
-    const rx = m && tryRegExp(m[1], m[2].includes('i') ? 'i' : '');
+    const rx = m && tryRegExp(m[1], m[2].replace(/[^iuv]/g, ''));
     const test = rx ? s => s && rx.test(s) : createTester(query);
     for (let style of ids || styleMap.values()) {
       if ((!ids || (style = styleMap.get(style))) &&
