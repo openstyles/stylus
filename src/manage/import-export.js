@@ -138,7 +138,7 @@ async function importFromString(jsonString) {
     codeOnly: {names: [], ids: [], legend: 'importReportLegendUpdatedCode', dirty: true},
     invalid: {names: [], legend: 'importReportLegendInvalid'},
   };
-  let maxId = Math.max(0, ...oldStylesById.keys(), ...json.map(item => +item?.id || 0));
+  let maxId = [...oldStyles, ...json].reduce((max, item) => Math.max(max, +item?.id || 0), 0);
   let order;
   btnImport.disabled = true;
   btnImport.dataset.after = `...`;
