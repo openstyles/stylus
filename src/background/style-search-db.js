@@ -52,9 +52,9 @@ export function searchDb({query, mode, ids}) {
     res = getByUrl(query).map(r => r.style.id);
   } else if (mode in MODES) {
     const modeHandler = MODES[mode];
-    const m = /^\/(.+?)\/([gimsuy]*)$/.exec(query);
-    const rx = m && tryRegExp(m[1], m[2]);
-    const test = rx ? rx.test.bind(rx) : createTester(query);
+    const m = /^\/(.+?)\/([a-z]*)$/.exec(query);
+    const rx = m && tryRegExp(m[1], m[2].replace(/[^iuv]/g, ''));
+    const test = rx ? s => s && rx.test(s) : createTester(query);
     for (let style of ids || styleMap.values()) {
       if ((!ids || (style = styleMap.get(style))) &&
           (!query || modeHandler(style, test))) {
@@ -77,7 +77,7 @@ function createTester(query) {
     .filter(w => w.length > 1);
   const rxs = (words.length ? words : [query])
     .map(w => stringAsRegExp(w, flags));
-  return text => rxs.every(rx => rx.test(text));
+  return text => text && rxs.every(rx => rx.test(text));
 }
 
 function searchSections({sections}, test, part) {
