@@ -20,6 +20,9 @@ $$('input[min], input[max]').forEach(enforceInputRange);
 if (location.hash === '#sync-styles') {
   $('.cloud-name').focus();
 }
+if (!__.MV3 && !document.adoptedStyleSheets) {
+  $('#ass').classList.add('disabled');
+}
 $('#FOUC .items').textContent = t(__.MV3 ? 'optionFOUCMV3' : 'optionFOUCMV2', [
   t('optionsAdvancedStyleViaXhr'),
   t('optionKeepAlive'),
