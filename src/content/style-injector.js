@@ -1,6 +1,6 @@
 import {pPatchCsp} from '@/js/consts';
-import {API} from '@/js/msg-api';
 import * as msgApi from '@/js/msg-api';
+import {API} from '@/js/msg-api';
 
 // allows Terser to drop unused code in targeted builds
 export const FF = !__.B_CHROME && msgApi.FF;
@@ -19,10 +19,10 @@ export const ownId = __.MV3 ? runtime.id : runtime.getURL('').split('/')[2];
 export const isXml = !__.ENTRY && document instanceof XMLDocument;
 export const setOnInjectorUpdate = fn => (onInjectorUpdate = fn);
 export const setSelfDestruct = fn => (selfDestruct = fn);
+/** can't directly access ASS in Firefox < 153 (detecting via feature for reliability) */
+const wrapAss = !__.B_CHROME && FF && !IDBIndex.prototype.getAllRecords;
 const wrappedDoc = !__.B_CHROME && (FF && document.wrappedJSObject || document);
-const assDoc = !__.B_CHROME && FF && !IDBIndex.prototype.getAllRecords
-  ? wrappedDoc // can't directly access ASS in Firefox < 153 (detecting via feature for reliability)
-  : document;
+const assDoc = wrapAss ? wrappedDoc : document;
 const docRewriteObserver = !__.ENTRY && RewriteObserver(updateRoot);
 const docRootObserver = RootObserver(restoreOrder);
 const toSafeChar = c => String.fromCharCode(0xFF00 + c.charCodeAt(0) - 0x20);
@@ -31,10 +31,13 @@ export const list = [];
 const randomIds = {};
 const calcOrder = ({id}) => orderPrio[id] * 1e6 || orderMain[id] || id + .5e6;
 const compare = (a, b) => calcOrder(a) - calcOrder(b);
+/** @type {Set<CSSStyleSheet>} */
+export const asses = new Set();
 /** @type {Map<number,Injection.SectionsContent>} */
 export const table = new Map();
-/** @type {CSSStyleSheet[]} V1: frozen array in old Chrome, the reference changes */
+/** @type {CSSStyleSheet[]|boolean} V1: frozen array in old Chrome, the reference changes */
 let ass;
+let assGet, assSet;
 /** @type {CSSStyleSheet[]} V2: mutable array, the reference doesn't change */
 let assV2;
 /** @type {(haystack: CSSStyleSheet[], needle: CSSStyleSheet) => number} */
@@ -59,6 +62,7 @@ export function shutdown() {
   toggleObservers(false);
   removeAllElements();
   list.length = 0;
+  asses.clear();
   table.clear();
 }
 
@@ -76,13 +80,15 @@ export function toggle(enable) {
 
 function addElement(el, before) {
   if (ass) {
-    const sheets = assV2 || !__.MV3 && assDoc[kAss].slice();
+    const sheets = assV2 ||
+      !__.MV3 && (wrapAss ? assGet.call(wrappedDoc) : assDoc[kAss]).slice();
     let i = assIndexOf(sheets, el);
     if (i >= 0) el = sheets.splice(i, 1)[0];
     i = before ? assIndexOf(sheets, before) : -1;
     if (i >= 0) sheets.splice(i, 0, el);
     else sheets.push(el);
-    if (!__.MV3 && !assV2) assDoc[kAss] = sheets;
+    if (!__.MV3 && !assV2)
+      if (wrapAss) assSet.call(wrappedDoc, sheets); else assDoc[kAss] = sheets;
   } else {
     updateRoot().insertBefore(el, before);
   }
@@ -120,16 +126,19 @@ function removeElement(el) {
   if (el.remove) {
     el.remove();
   } else if (ass) {
-    const sheets = assV2 || !__.MV3 && assDoc[kAss].slice();
+    const sheets = assV2 ||
+      !__.MV3 && ((wrapAss ? assGet.call(wrappedDoc) : assDoc[kAss])).slice();
     const i = assIndexOf(sheets, el);
     if (i >= 0) {
       sheets.splice(i, 1);
-      if (!__.MV3 && !assV2) assDoc[kAss] = sheets;
+      if (!__.MV3 && !assV2)
+        if (wrapAss) assSet.call(wrappedDoc, sheets); else assDoc[kAss] = sheets;
     }
   }
 }
 
 function removeAllElements() {
+  if (!list.length) return;
   toggleObservers(false);
   if (ass) replaceAss();
   else for (const {el} of list) removeElement(el);
@@ -137,20 +146,20 @@ function removeAllElements() {
 
 function replaceAss(readd) {
   const elems = list.map(s => s.el);
-  const res = !__.ENTRY && !__.B_CHROME && assDoc !== document
+  const res = !__.ENTRY && !__.B_CHROME && wrapAss
     ? cloneInto([], wrappedDoc) /* global cloneInto */
     : [];
-  for (let arr = assV2 || !__.MV3 && assDoc[kAss], i = 0, el;
+  for (let arr = assV2 || !__.MV3 && (wrapAss ? assGet.call(wrappedDoc) : assDoc[kAss]), i = 0, el;
        i < arr.length && (el = arr[i]);
        i++) {
     if (assIndexOf(elems, el) < 0) res.push(el);
   }
   if (readd) res.push(...elems);
-  assDoc[kAss] = res;
+  if (wrapAss) assSet.call(wrappedDoc, res); else assDoc[kAss] = res;
 }
 
 export function apply({cfg, sections}, isReplace) {
-  if (cfg) updateConfig(cfg);
+  if (cfg) updateConfig(cfg, sections?.length);
   if (!sections)
     return;
   const ids = isReplace && new Set();
@@ -162,7 +171,7 @@ export function apply({cfg, sections}, isReplace) {
       : code;
     old = table.get(id);
     if (!old) {
-      style.el = createStyle(style);
+      asses.add(style.el = createStyle(style));
       table.set(id, style);
       const i = list.findIndex(item => calcOrder(item) > calcOrder(style));
       list.splice(i < 0 ? list.length : i, 0, style);
@@ -183,9 +192,9 @@ export function apply({cfg, sections}, isReplace) {
     if (!isTransitionPatched)
       applyTransitionPatch(sections);
     if ((__.B_FIREFOX || __.B_ANY && FF) && assV2 && old && !isReplace && sections.length === 1
-    && ~assIndexOf(assDoc[kAss], old.el)) {
+    && ~assIndexOf(ass = wrapAss ? assGet.call(wrappedDoc) : assDoc[kAss], old.el)) {
       // TODO: remove when Firefox fixes #2123
-      assDoc[kAss] = assDoc[kAss]; // eslint-disable-line no-self-assign
+      if (wrapAss) assSet.call(wrappedDoc, ass); else assDoc[kAss] = ass;
     } else {
       restoreOrder();
     }
@@ -221,7 +230,8 @@ function createStyle(style) {
     id = MEDIA + id;
     el = new CSSStyleSheet({media: id});
     setTextAndName(el, style);
-    for (let arr = assV2 || !__.MV3 && assDoc[kAss], i = 0, m; i < arr.length; i++) {
+    for (let arr = assV2 || !__.MV3 && (wrapAss ? assGet.call(wrappedDoc) : assDoc[kAss]), i = 0, m;
+         i < arr.length; i++) {
       if ((m = arr[i].media).mediaText === id) m.mediaText += '-old';
     }
     return el;
@@ -284,7 +294,6 @@ function emitUpdate() {
 }
 
 function initAss() {
-  if (assIndexOf) return;
   if (Object.isExtensible(ass)) assV2 = ass;
   assIndexOf = !FF
     ? Object.call.bind([].indexOf)
@@ -294,6 +303,35 @@ function initAss() {
       }
       return -1;
     };
+  if (!__.ENTRY && (__.B_FIREFOX || __.B_ANY && FF)) try {
+    // Firefox-only as Chrome would need a script in PAGE world + nontrivial CustomEvent messaging,
+    // and anyway the option is intended for CSP style-src circumvention in Firefox.
+    const O = wrapAss ? window.wrappedJSObject.Object : Object;
+    const hideOwnAss = (arr, addOwn) => {
+      let len = 0;
+      for (let i = 0; i < arr.length; i++) {
+        if (!asses.has(arr[i])) {
+          if (len < i) arr[len] = arr[i];
+          len++;
+        }
+      }
+      arr.length = len;
+      if (addOwn) [].push.apply(arr, [...asses]);
+      return arr;
+    };
+    ({
+      get: assGet,
+      set: assSet,
+    } = O.getOwnPropertyDescriptor(Document.prototype.wrappedJSObject, kAss));
+    O.defineProperty(wrappedDoc, kAss, cloneInto({
+      configurable: true,
+      enumerable: true,
+      get: () => asses.size ? hideOwnAss(assGet.call(wrappedDoc)) : assGet.call(wrappedDoc),
+      set: arr => assSet.call(wrappedDoc, asses.size ? hideOwnAss(arr, true) : arr),
+    }, window, {cloneFunctions: true}));
+  } catch (err) {
+    console.log('Stylus failed to initialize adoptedStyleSheets interceptor', err);
+  }
 }
 
 /*
@@ -304,7 +342,7 @@ and since userAgent.navigator can be spoofed via about:config or devtools,
 we're checking for getPreventDefault that was removed in FF59
 */
 function initCreationDoc(style) {
-  creationDoc = __.MV3 || FF && Event.prototype.getPreventDefault ? document : wrappedDoc;
+  creationDoc = __.MV3 || !FF || Event.prototype.getPreventDefault ? document : wrappedDoc;
   for (let retry = 0, el, ok; !ok && retry < 2; retry++) {
     createElement = creationDoc.createElement.bind(creationDoc);
     createElementNS = creationDoc.createElementNS.bind(creationDoc);
@@ -320,7 +358,7 @@ function initCreationDoc(style) {
       } catch {}
     }
     if (retry && ffCsp && (ass = assDoc[kAss])) { // ffCsp bug got fixed
-      initAss();
+      if (!assIndexOf) initAss();
       console.debug(
         'Stylus switched to document.adoptedStyleSheets due to a strict CSP of the page');
       return createStyle(style);
@@ -331,6 +369,7 @@ function initCreationDoc(style) {
 
 function removeStyle(style) {
   if (!style) return;
+  asses.delete(style.el);
   table.delete(style.id);
   list.splice(list.indexOf(style), 1);
   removeElement(style.el);
@@ -345,7 +384,7 @@ function restoreOrder(mutations) {
   if (!el) {
     bad = false;
   } else if (ass) {
-    if (!__.MV3 && !assV2) ass = assDoc[kAss];
+    if (!__.MV3 && !assV2) ass = wrapAss ? assGet.call(wrappedDoc) : assDoc[kAss];
     for (let len = list.length, base = ass.length - len, i = 0; i < len; i++) {
       if (base < 0 || (
         !FF
@@ -415,15 +454,16 @@ function nonCommentIncludes(str, needle) {
   }
 }
 
-export function updateConfig(cfg) {
+export function updateConfig(cfg, addingStyles) {
   exposeStyleName = cfg.name;
   nonce = cfg.nonce || nonce;
   ffCsp = !nonce && !__.ENTRY && FF && isSecureContext;
   ({main: orderMain = {}, prio: orderPrio = {}} = cfg.order || {});
   if (!ass !== !cfg.ass) {
     removeAllElements();
-    ass = ass ? null : assDoc[kAss];
-    if (ass) initAss();
+    ass = !ass && kAss in assDoc;
+    if (ass && !assIndexOf && addingStyles)
+      initAss();
     for (const s of list) s.el = createStyle(s);
     addAllElements();
   }
