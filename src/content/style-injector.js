@@ -31,13 +31,13 @@ export const list = [];
 const randomIds = {};
 const calcOrder = ({id}) => orderPrio[id] * 1e6 || orderMain[id] || id + .5e6;
 const compare = (a, b) => calcOrder(a) - calcOrder(b);
-/** @type {Set<CSSStyleSheet>} */
-export const asses = new Set();
 /** @type {Map<number,Injection.SectionsContent>} */
 export const table = new Map();
 /** @type {CSSStyleSheet[]|boolean} V1: frozen array in old Chrome, the reference changes */
 let ass;
 let assGet, assSet;
+/** @type {Set<CSSStyleSheet>} */
+let asses;
 /** @type {CSSStyleSheet[]} V2: mutable array, the reference doesn't change */
 let assV2;
 /** @type {(haystack: CSSStyleSheet[], needle: CSSStyleSheet) => number} */
@@ -62,7 +62,7 @@ export function shutdown() {
   toggleObservers(false);
   removeAllElements();
   list.length = 0;
-  asses.clear();
+  asses?.clear();
   table.clear();
 }
 
@@ -171,7 +171,8 @@ export function apply({cfg, sections}, isReplace) {
       : code;
     old = table.get(id);
     if (!old) {
-      asses.add(style.el = createStyle(style));
+      style.el = createStyle(style);
+      asses?.add(style.el);
       table.set(id, style);
       const i = list.findIndex(item => calcOrder(item) > calcOrder(style));
       list.splice(i < 0 ? list.length : i, 0, style);
@@ -329,8 +330,9 @@ function initAss() {
       get: () => asses.size ? hideOwnAss(assGet.call(wrappedDoc)) : assGet.call(wrappedDoc),
       set: arr => assSet.call(wrappedDoc, asses.size ? hideOwnAss(arr, true) : arr),
     }, window, {cloneFunctions: true}));
+    asses = new Set(); // defining it at the end when everything above succeeded
   } catch (err) {
-    console.log('Stylus failed to initialize adoptedStyleSheets interceptor', err);
+    console.warn('Stylus failed to install adoptedStyleSheets guard', err);
   }
 }
 
@@ -369,7 +371,7 @@ function initCreationDoc(style) {
 
 function removeStyle(style) {
   if (!style) return;
-  asses.delete(style.el);
+  asses?.delete(style.el);
   table.delete(style.id);
   list.splice(list.indexOf(style), 1);
   removeElement(style.el);
