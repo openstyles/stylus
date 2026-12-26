@@ -559,6 +559,10 @@
     "message": "Discard contents of current style and overwrite it with the imported style",
     "description": "Label for the button to import and overwrite current style"
   },
+  "importReportKeepEnabled": {
+    "message": "Keep existing styles enabled or disabled as before",
+    "description": "Checkbox in the import report. Remember this choice for future imports."
+  },
   "importReportLegendAdded": {
     "message": "added",
     "description": "Text after the number of styles added in the report shown after importing styles"
