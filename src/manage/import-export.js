@@ -4,6 +4,7 @@ import {$create, $toggleDataset} from '@/js/dom';
 import {animateElement, messageBox, scrollElementIntoView} from '@/js/dom-util';
 import {API} from '@/js/msg-api';
 import * as prefs from '@/js/prefs';
+import {chromeLocal} from '@/js/storage-util';
 import {getMetaComment, styleJSONseemsValid, styleSectionsEqual} from '@/js/style-util';
 import {MOBILE} from '@/js/ua';
 import {clipString, debounce, deepCopy, deepEqual, hasOwn, isEmptyObj, t} from '@/js/util';
@@ -125,7 +126,11 @@ async function importFromString(jsonString) {
     .map(style => style.customName && [style.customName.trim(), style])
     .filter(Boolean));
   const oldStylesByName = new Map(oldStyles.map(style => [style.name.trim(), style]));
-  const {order: oldOrder, [STORAGE_KEY]: oldPrefs, ...oldLZ} = await collectSettings();
+  const [{order: oldOrder, [STORAGE_KEY]: oldPrefs, ...oldLZ}, keepEnabled] = await Promise.all([
+    collectSettings(),
+    oldStyles.length && chromeLocal.getValue('importKeepEnabled'),
+  ]);
+  const toggledIds = [];
   const items = [];
   const GROUP = 30;
   const INFO = Symbol('info'); // for private props that shouldn't be transferred into API
@@ -194,7 +199,9 @@ async function importFromString(jsonString) {
       const i = items.length - 1;
       const group = items[i];
       (!group || group.length >= GROUP ? items[i + 1] = [] : group).push(item);
-      item[INFO] = {oldStyle, metaEqual, codeEqual};
+      // Compare with the backup first so the report can switch back to its state.
+      item[INFO] = {oldStyle, metaEqual, codeEqual, enabled: item.enabled};
+      if (keepEnabled && oldStyle) item.enabled = oldStyle.enabled;
     }
   }
 
@@ -231,7 +238,7 @@ async function importFromString(jsonString) {
         .some(field => oldStyle[field] && oldStyle[field] === newStyle[field]);
   }
 
-  function updateStats(style, {oldStyle, metaEqual, codeEqual}, err) {
+  function updateStats(style, {oldStyle, metaEqual, codeEqual, enabled}, err) {
     if (err) {
       err = (Array.isArray(err) ? err : [err]).map(e => e.message || e).join(', ');
       stats.invalid.names.push(style.name + ' - ' + err);
@@ -242,6 +249,7 @@ async function importFromString(jsonString) {
       stats.added.ids.push(style.id);
       return;
     }
+    if (!!enabled !== !!oldStyle.enabled) toggledIds.push(style.id);
     if (!metaEqual && !codeEqual) {
       stats.metaAndCode.names.push(reportNameChange(oldStyle, style));
       stats.metaAndCode.ids.push(style.id);
@@ -264,14 +272,46 @@ async function importFromString(jsonString) {
     const numChanged = entries.reduce((sum, [, val]) =>
       sum + (val.dirty ? val.names.length : 0), 0);
     const report = entries.map(renderStats).filter(Boolean);
+    let toggling;
+    if (toggledIds.length) {
+      report.unshift($create('p', $create('label', [
+        $create('input', {
+          type: 'checkbox',
+          checked: keepEnabled,
+          onchange() {
+            toggling = toggleEnabled(this);
+          },
+        }),
+        t('importReportKeepEnabled'),
+      ])));
+    }
     const {button} = await messageBox.show({
       title: t('importReportTitle'),
       contents: $create('#import', report.length ? report : t('importReportUnchanged')),
       buttons: [t('confirmClose'), numChanged && t('undo')],
       onshow: bindClick,
     });
+    if (toggling) await toggling;
     if (button === 1)
       undo();
+  }
+
+  async function toggleEnabled(el) {
+    el.disabled = true;
+    const enabled = toggledIds.map(id => {
+      // A delayed import notification must not render the old value after a toggle.
+      queue.styles.delete(id);
+      const previous = oldStylesById.get(id).enabled;
+      return el.checked ? previous : !previous;
+    });
+    try {
+      await API.styles.toggleMany(toggledIds, enabled);
+      await chromeLocal.set({importKeepEnabled: el.checked});
+    } catch (err) {
+      messageBox.alert($create('pre', err.message || Object.values(err).join('\n')));
+    } finally {
+      el.disabled = false;
+    }
   }
 
   function renderStats([id, {ids, names, legend, isOptions, render}]) {
