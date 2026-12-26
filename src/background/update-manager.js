@@ -196,7 +196,10 @@ export async function checkStyle(opts) {
        download meta additionally in a separate request. */
     if ((m = updateUrl.match(rxGF))[5] === 'meta')
       updateUrl = m[1] + 'user' + m[6];
-    if (oldEtag && oldEtag === await downloadEtag(updateUrl)) {
+    // Not using ETAG when forcing an update of a locally edited style as its code differs
+    if (oldEtag
+    && (!ignoreDigest || style.originalDigest === await calcStyleDigest(style))
+    && oldEtag === await downloadEtag(updateUrl)) {
       return Promise.reject(STATES.SAME_CODE);
     }
     // TODO: when sourceCode is > 100kB use http range request(s) for version check
