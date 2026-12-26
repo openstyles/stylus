@@ -304,31 +304,29 @@ function colorizeLineViaStyles(state, line, lineHandle) {
       continue;
     const hex = (len === 4 || len === 5 || len === 7 || len === 9)
       && text.charCodeAt(start) === 35/*#*/;
-    let func, hasA;
-    if (!hex
-    && (len < 6 || len === 9 || len === 10 || len === 14)
-    && text.charCodeAt(end) === 40/*(*/
-    && (
-      len === 4 && (
-        v = text.charCodeAt(end - 1),
-        hasA = v === 97/*a*/ || v === 65/*A*/
-      ),
-      v = text.charCodeAt(start),
-      v < 97 && (v += 32), // to lowercase
-      len === 3 || hasA ? v === 114/*r*/ || v === 104/*h*/ || v === 108/*l*/ :
-      len === 5 ? v === 97/*a*/ || v === 99/*c*/ || v === 111/*o*/ :
-      len === 9 ? v === 99/*c*/ :
-      len === 10 ? v === 108/*l*/ :
-      len === 14 && v === 99/*c*/
-    ) && (
-      func = text.slice(start, end - !!hasA).toLowerCase(),
-      func === 'rgb' ? funcType = COLOR_RGB :
-      func === 'hsl' ? funcType = COLOR_HSL :
-      func === 'hwb' ? funcType = COLOR_HWB :
-      func === 'lab' || func === 'lch' ||
-      func === 'alpha' || func === 'color' || func === 'oklab' || func === 'oklch' ||
-      func === 'color-mix' || func === 'light-dark' || func === 'contrast-color'
-    )) {
+    let func;
+    if (!hex && text.charCodeAt(end) === 40/*(*/) { // function()
+      if (!(len < 6 || len === 9 || len === 10 || len === 14))
+        continue;
+      const hasA = len === 4 && (v = text.charCodeAt(end - 1)) === 97/*a*/ || v === 65/*A*/;
+      v = text.charCodeAt(start);
+      if (v < 97) v += 32; // to lowercase
+      if (!(
+        len === 3 || hasA ? v === 114/*rgb*/ || v === 104/*hsl/hwb*/ || v === 108/*lab/lch*/ :
+        len === 5 ? v === 97/*alpha*/ || v === 99/*color*/ || v === 111/*oklch/oklab*/ :
+        len === 9 ? v === 99/*color-mix*/ :
+        len === 10 ? v === 108/*light-dark*/ :
+        len === 14 && v === 99/*contrast-color*/
+      )) continue;
+      func = text.slice(start, end - !!hasA).toLowerCase();
+      if (!(
+        func === 'rgb' ? funcType = COLOR_RGB :
+        func === 'hsl' ? funcType = COLOR_HSL :
+        func === 'hwb' ? funcType = COLOR_HWB :
+        func === 'lab' || func === 'lch' ||
+        func === 'alpha' || func === 'color' || func === 'oklab' || func === 'oklch' ||
+        func === 'color-mix' || func === 'light-dark' || func === 'contrast-color'
+      )) continue;
       let num = 1;
       let a = end;
       let b = end;
