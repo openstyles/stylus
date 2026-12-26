@@ -138,6 +138,7 @@ async function importFromString(jsonString) {
     codeOnly: {names: [], ids: [], legend: 'importReportLegendUpdatedCode', dirty: true},
     invalid: {names: [], legend: 'importReportLegendInvalid'},
   };
+  let maxId = [...oldStyles, ...json].reduce((max, item) => Math.max(max, +item?.id || 0), 0);
   let order;
   btnImport.disabled = true;
   btnImport.dataset.after = `...`;
@@ -178,18 +179,9 @@ async function importFromString(jsonString) {
     const byId = oldStylesById.get(item.id);
     const byUuid = oldStylesByUuid.get(item._id);
     const byName = oldStylesByCustomName.get(item.customName) || oldStylesByName.get(item.name);
-    let oldStyle = byUuid;
-    if (!oldStyle && byId) {
-      if (sameStyle(byId, item)) {
-        oldStyle = byId;
-      } else {
-        delete item.id;
-      }
-    }
-    if (!oldStyle && byName) {
-      item.id = byName.id;
-      oldStyle = byName;
-    }
+    const oldStyle = byUuid || byId && sameStyle(byId, item) && byId || byName;
+    // Not using auto-increment for new styles as it may produce an id used by a subsequent item
+    item.id = oldStyle ? oldStyle.id : !byId && item.id || ++maxId;
     oldStylesByCustomName.delete(item.customName);
     oldStylesByName.delete(item.name);
     oldStylesSet.delete(oldStyle);
