@@ -54,6 +54,7 @@ const defaults = {
   [pUrlInstaller]: true,          // auto-open installer page for supported .user.css urls
   'windowPosition': {},           // detached window position
   'compactWidth': 850,
+  'importStyleStates': true,      // enable/disable existing styles to match the backup
 
   // checkbox in style config dialog
   'config.autosave': true,

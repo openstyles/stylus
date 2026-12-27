@@ -4,7 +4,6 @@ import {$create, $toggleDataset} from '@/js/dom';
 import {animateElement, messageBox, scrollElementIntoView} from '@/js/dom-util';
 import {API} from '@/js/msg-api';
 import * as prefs from '@/js/prefs';
-import {chromeLocal} from '@/js/storage-util';
 import {getMetaComment, styleJSONseemsValid, styleSectionsEqual} from '@/js/style-util';
 import {MOBILE} from '@/js/ua';
 import {clipString, debounce, deepCopy, deepEqual, hasOwn, isEmptyObj, t} from '@/js/util';
@@ -58,6 +57,8 @@ async function collectSettings() {
     chromeSync.getLZValues(),
   ]);
   const prefsObj = deepCopy(prefs.__values);
+  // The choice in the import report belongs to the user, not to the backup or Undo.
+  delete prefsObj.importStyleStates;
   for (const key in prefsObj)
     if (!hasOwn(prefs.__defaults, key))
       delete prefsObj[key];
@@ -126,10 +127,8 @@ async function importFromString(jsonString) {
     .map(style => style.customName && [style.customName.trim(), style])
     .filter(Boolean));
   const oldStylesByName = new Map(oldStyles.map(style => [style.name.trim(), style]));
-  const [{order: oldOrder, [STORAGE_KEY]: oldPrefs, ...oldLZ}, keepEnabled] = await Promise.all([
-    collectSettings(),
-    oldStyles.length && chromeLocal.getValue('importKeepEnabled'),
-  ]);
+  const {order: oldOrder, [STORAGE_KEY]: oldPrefs, ...oldLZ} = await collectSettings();
+  const {importStyleStates} = prefs.__values;
   const toggledIds = [];
   const items = [];
   const GROUP = 30;
@@ -201,11 +200,12 @@ async function importFromString(jsonString) {
       (!group || group.length >= GROUP ? items[i + 1] = [] : group).push(item);
       // Compare with the backup first so the report can switch back to its state.
       item[INFO] = {oldStyle, metaEqual, codeEqual, enabled: item.enabled};
-      if (keepEnabled && oldStyle) item.enabled = oldStyle.enabled;
+      if (!importStyleStates && oldStyle) item.enabled = oldStyle.enabled;
     }
   }
 
   async function analyzeStorage(storage) {
+    delete storage[STORAGE_KEY].importStyleStates;
     analyzePrefs(storage[STORAGE_KEY], prefs.knownKeys, prefs.__values, true);
     delete storage[STORAGE_KEY];
     order = storage.order;
@@ -277,12 +277,17 @@ async function importFromString(jsonString) {
       report.unshift($create('p', $create('label', [
         $create('input', {
           type: 'checkbox',
-          checked: keepEnabled,
-          onchange() {
-            toggling = toggleEnabled(this);
+          checked: importStyleStates,
+          async onchange() {
+            this.disabled = true;
+            try {
+              await (toggling = toggleEnabled(this));
+            } finally {
+              this.disabled = false;
+            }
           },
         }),
-        t('importReportKeepEnabled'),
+        t('importReportEnableDisable'),
       ])));
     }
     const {button} = await messageBox.show({
@@ -297,20 +302,18 @@ async function importFromString(jsonString) {
   }
 
   async function toggleEnabled(el) {
-    el.disabled = true;
     const enabled = toggledIds.map(id => {
       // A delayed import notification must not render the old value after a toggle.
       queue.styles.delete(id);
       const previous = oldStylesById.get(id).enabled;
-      return el.checked ? previous : !previous;
+      return el.checked ? !previous : previous;
     });
     try {
       await API.styles.toggleMany(toggledIds, enabled);
-      await chromeLocal.set({importKeepEnabled: el.checked});
+      prefs.set('importStyleStates', el.checked);
     } catch (err) {
+      el.checked = !el.checked;
       messageBox.alert($create('pre', err.message || Object.values(err).join('\n')));
-    } finally {
-      el.disabled = false;
     }
   }
 
@@ -413,6 +416,9 @@ async function importFromString(jsonString) {
     this.textContent = t('undo');
     this.onclick = async () => {
       const curKeys = Object.keys(await chromeSync.get());
+      // Undo imported options without undoing a later change to the report checkbox.
+      if (prefs.__values.importStyleStates) delete oldStorage[STORAGE_KEY]?.importStyleStates;
+      else (oldStorage[STORAGE_KEY] ??= {}).importStyleStates = false;
       const keysToRemove = curKeys.filter(k => !hasOwn(oldStorage, k));
       await chromeSync.set(oldStorage);
       await chromeSync.remove(keysToRemove);
