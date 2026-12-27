@@ -177,14 +177,17 @@ export default function SourceEditor() {
     if (Object.keys(sec0).length === 1) { // the only key is 'code'
       sec0.domains = ['example.com'];
     }
-    return (style.sourceCode = code
+    const css = styleToCss(style);
+    const target = css.split(' {', 1)[0];
+    let reused;
+    code = code
       .replace(/(@name)(?:([\t\x20]+).*|\n)/, (_, k, space) => `${k}${space || ' '}${style.name}`)
       .replace(/\s*@-moz-document[^{]*{([^}]*)}\s*$/g, // stripping dummy sections
         (s, body) => body.trim() === comment ? '\n\n' : s)
-      .trim() +
-      '\n\n' +
-      styleToCss(style)
-    );
+      // retargeting customized dummy sections
+      .replace(/@-moz-document\s+domain\((["']?)example\.com\1\)(?=\s*{)/g, () => (reused = target))
+      .trim();
+    return (style.sourceCode = reused ? code : code + '\n\n' + css);
   }
 
   function updateMeta(init) {
