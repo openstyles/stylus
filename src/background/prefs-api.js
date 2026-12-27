@@ -1,5 +1,5 @@
 import * as chromeSync from '@/js/chrome-sync';
-import {pEditorLinter, pEditorLinterOn, STORAGE_KEY} from '@/js/consts';
+import {pEditorLinter, pEditorLinterOn, STORAGE_KEY} from '@/js/consts-prefs';
 import * as prefs from '@/js/prefs';
 import {debounce, deepEqual, deepMerge, isObject} from '@/js/util';
 import {bgBusy, bgPreInit} from './common';

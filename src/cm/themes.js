@@ -1,4 +1,4 @@
-import {pEditorTheme} from '@/js/consts';
+import {pEditorTheme} from '@/js/consts-prefs';
 import * as prefs from '@/js/prefs';
 import {fetchText} from '@/js/util';
 

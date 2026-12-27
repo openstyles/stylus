@@ -1,6 +1,7 @@
 import {CodeMirror} from '@/cm';
 import {getLZValue, LZ_KEY, setLZValue} from '@/js/chrome-sync';
-import {pEditorLinter, UCD} from '@/js/consts';
+import {UCD} from '@/js/consts';
+import {pEditorLinter} from '@/js/consts-prefs';
 import {$create, $isTextInput} from '@/js/dom';
 import showUnhandledError, {elError} from '@/js/dom-error';
 import {messageBox} from '@/js/dom-util';

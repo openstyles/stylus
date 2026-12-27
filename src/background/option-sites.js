@@ -1,4 +1,6 @@
-import {pDisableAll, pExposeIframes, pPatchCsp, pStyleViaASS, pStyleViaXhr} from '@/js/consts';
+import {
+  pDisableAll, pExposeIframes, pPatchCsp, pStyleViaASS, pStyleViaXhr,
+} from '@/js/consts-prefs';
 import {__values, subscribe} from '@/js/prefs';
 import {globAsRegExpStr, tryRegExp} from '@/js/util';
 

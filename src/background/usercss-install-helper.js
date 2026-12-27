@@ -1,5 +1,6 @@
 import '@/js/browser';
-import {kContentType, kMainFrame, pUrlInstaller} from '@/js/consts';
+import {kContentType, kMainFrame} from '@/js/consts';
+import {pUrlInstaller} from '@/js/consts-prefs';
 import {DNR_ID_INSTALLER, updateDynamicRules} from '@/js/dnr';
 import * as prefs from '@/js/prefs';
 import {getMetaComment} from '@/js/style-util';

@@ -1,4 +1,4 @@
-import {pEditorPanelAutoHide} from '@/js/consts';
+import {pEditorPanelAutoHide} from '@/js/consts-prefs';
 import {cssFieldSizing} from './dom';
 import {mqCompact} from './dom-init';
 import {onDetailsToggled} from './dom-util';

@@ -1,4 +1,4 @@
-import {pFavicons, pFaviconsGray, pManageNewUi, pManageNewUiTargets} from '@/js/consts';
+import {pFavicons, pFaviconsGray, pManageNewUi, pManageNewUiTargets} from '@/js/consts-prefs';
 import {$$remove, $create, $root, $toggleClasses} from '@/js/dom';
 import {getCssMediaRuleByName} from '@/js/dom-util';
 import {API} from '@/js/msg-api';

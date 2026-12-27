@@ -47,7 +47,6 @@ export const k_size = '_size';
 export const CACHE_DB = 'cache';
 export const DB = 'stylish';
 export const STATE_DB = 'state';
-export const STORAGE_KEY = 'settings';
 
 export const IMPORT_THROTTLE = 100; //ms
 
@@ -86,36 +85,4 @@ export const kDeclValue = 'declaration-property-value-no-unknown';
 export const kGradientDir = 'function-linear-gradient-no-nonstandard-direction';
 export const kRulesOvr = 'rules:';
 export const mimeLESS = 'text/x-less';
-//#endregion
-
-//#region prefs
-export const pArrowKeysTraverse = 'editor.arrowKeysTraverse';
-export const pDisableAll = 'disableAll';
-export const pEditorBeautifyHotkey = 'editor.beautify.hotkey';
-export const pEditorColorpickerHotkey = 'editor.colorpicker.hotkey';
-export const pEditorLinter = 'editor.linter';
-export const pEditorLinterOn = pEditorLinter + '.on';
-export const pEditorPanelAutoHide = 'editor.panel.autoHide';
-export const pEditorTheme = 'editor.theme';
-export const pEditorToggleHotkey = 'editor.toggle.hotkey';
-export const pEditorToggleSave = 'editor.toggle.save';
-export const pExposeIframes = 'exposeIframes';
-export const pFavicons = 'manage.newUI.favicons';
-export const pFaviconsGray = 'manage.newUI.faviconsGray';
-export const pImportStyleState = 'importStyleState';
-export const pKeepAlive = 'keepAlive';
-export const pKeyMap = 'editor.keyMap';
-export const pLintReportDelay = 'editor.lintReportDelay';
-export const pLivePreview = 'editor.livePreview';
-export const pManageNewUi = 'manage.newUI';
-export const pManageNewUiTargets = 'manage.newUI.targets';
-export const pOpenEditInWindow = 'openEditInWindow';
-export const pPatchCsp = 'patchCsp';
-export const pPopupTogglerExpanded = 'popup.toggler.expanded';
-export const pSideManager = 'popup.sidePanel.manager';
-export const pSideOptions = 'popup.sidePanel.options';
-export const pStyleViaASS = 'styleViaASS';
-export const pStyleViaXhr = 'styleViaXhr';
-export const pSync = 'sync.enabled';
-export const pUrlInstaller = 'urlInstaller';
 //#endregion

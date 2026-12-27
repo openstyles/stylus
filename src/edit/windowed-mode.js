@@ -1,5 +1,6 @@
 import '@/js/browser';
-import {kPopup, pOpenEditInWindow} from '@/js/consts';
+import {kPopup} from '@/js/consts';
+import {pOpenEditInWindow} from '@/js/consts-prefs';
 import {swController} from '@/js/msg-init';
 import * as prefs from '@/js/prefs';
 import {FIREFOX} from '@/js/ua';

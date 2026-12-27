@@ -1,5 +1,5 @@
 import {CodeMirror, extraKeys, THEME_KEY} from '@/cm';
-import {pEditorBeautifyHotkey, pEditorToggleHotkey, pKeyMap} from '@/js/consts';
+import {pEditorBeautifyHotkey, pEditorToggleHotkey, pKeyMap} from '@/js/consts-prefs';
 import {$create, $createFragment, $root} from '@/js/dom';
 import {getEventKeyName, messageBox, moveFocus} from '@/js/dom-util';
 import {tHTML} from '@/js/localization';

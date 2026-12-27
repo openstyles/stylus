@@ -1,4 +1,4 @@
-import {pDisableAll, pExposeIframes, pKeepAlive, pStyleViaASS} from '@/js/consts';
+import {pDisableAll, pExposeIframes, pKeepAlive, pStyleViaASS} from '@/js/consts-prefs';
 import * as prefs from '@/js/prefs';
 import {broadcast} from './broadcast';
 import {bgBusy, onSchemeChange} from './common';

@@ -1,4 +1,4 @@
-import {pKeepAlive} from '@/js/consts';
+import {pKeepAlive} from '@/js/consts-prefs';
 import * as prefs from '@/js/prefs';
 import {bgBusy} from '../common';
 

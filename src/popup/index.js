@@ -1,5 +1,6 @@
 import '@/js/dom-init';
-import {kAboutBlank, kPopup, pPopupTogglerExpanded} from '@/js/consts';
+import {kAboutBlank, kPopup} from '@/js/consts';
+import {pPopupTogglerExpanded} from '@/js/consts-prefs';
 import {$create, $rootCL} from '@/js/dom';
 import {setupLivePrefs} from '@/js/dom-prefs';
 import {template} from '@/js/localization';

@@ -1,5 +1,6 @@
 import {getLZValue, LZ_KEY} from '@/js/chrome-sync';
-import {kRulesOvr, mimeLESS, pEditorLinter} from '@/js/consts';
+import {kRulesOvr, mimeLESS} from '@/js/consts';
+import {pEditorLinter} from '@/js/consts-prefs';
 import {__defaults, onStorageChanged} from '@/js/prefs';
 import * as linterMan from '.';
 import editor from '../editor';

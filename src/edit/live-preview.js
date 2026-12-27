@@ -1,4 +1,5 @@
-import {kTabOvr, pLivePreview} from '@/js/consts';
+import {kTabOvr} from '@/js/consts';
+import {pLivePreview} from '@/js/consts-prefs';
 import {API} from '@/js/msg-api';
 import * as prefs from '@/js/prefs';
 import {debounce} from '@/js/util';

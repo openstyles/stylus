@@ -1,4 +1,5 @@
-import {DB, kInjectionOrder, kResolve, STORAGE_KEY, UCD} from '@/js/consts';
+import {DB, kInjectionOrder, kResolve, UCD} from '@/js/consts';
+import {STORAGE_KEY} from '@/js/consts-prefs';
 import {onConnect, onDisconnect} from '@/js/msg';
 import {styleJSONseemsValid} from '@/js/style-util';
 import {NOP} from '@/js/util';

@@ -1,4 +1,5 @@
-import {kNone, pSync} from '@/js/consts';
+import {kNone} from '@/js/consts';
+import {pSync} from '@/js/consts-prefs';
 import {$create, $toggleDataset} from '@/js/dom';
 import {onMessage} from '@/js/msg';
 import {API} from '@/js/msg-api';

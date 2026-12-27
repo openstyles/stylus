@@ -16,7 +16,7 @@ const patchLESS = require('./wp-patch-less');
 
 const sharedPlugins = [
   new webpack.ids.NamedChunkIdsPlugin({context: SRC + JS}),
-  new InlineConstantExportsPlugin([/[/\\](consts|dom-themer|sync-util)\.js$/]),
+  new InlineConstantExportsPlugin([/[/\\](consts[-\w]*|dom-themer|sync-util)\.js$/]),
   (MV3 || BUILD === 'firefox') &&
     new webpack.NormalModuleReplacementPlugin(/scrollbar-chrome-dark\.css$/, 'data:text/css,'),
   (MV3 || BUILD === 'firefox') &&

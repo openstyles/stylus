@@ -1,5 +1,5 @@
 import {CodeMirror, extraKeys} from '@/cm';
-import {pEditorPanelAutoHide, pKeyMap} from '@/js/consts';
+import {pEditorPanelAutoHide, pKeyMap} from '@/js/consts-prefs';
 import {setupConditionalPrefs, setupLiveDetails, setupLivePrefs} from '@/js/dom-prefs';
 import {setInputValue} from '@/js/dom-util';
 import * as prefs from '@/js/prefs';

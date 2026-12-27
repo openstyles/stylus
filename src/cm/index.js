@@ -1,4 +1,4 @@
-import {pEditorLinter, pKeyMap} from '@/js/consts';
+import {pEditorLinter, pKeyMap} from '@/js/consts-prefs';
 import {template} from '@/js/localization';
 import {swController} from '@/js/msg-init';
 import * as prefs from '@/js/prefs';

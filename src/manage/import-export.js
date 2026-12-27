@@ -1,7 +1,6 @@
 import * as chromeSync from '@/js/chrome-sync';
-import {
-  IMPORT_THROTTLE, kAppJson, kStyleIdPrefix, pImportStyleState, STORAGE_KEY, UCD,
-} from '@/js/consts';
+import {IMPORT_THROTTLE, kAppJson, kStyleIdPrefix, UCD} from '@/js/consts';
+import {pImportStyleState, STORAGE_KEY} from '@/js/consts-prefs';
 import {$create, $toggleDataset} from '@/js/dom';
 import showUnhandledError from '@/js/dom-error';
 import {animateElement, messageBox, scrollElementIntoView} from '@/js/dom-util';

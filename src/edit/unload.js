@@ -1,4 +1,5 @@
-import {kCodeMirror, kEditorScrollInfo, pOpenEditInWindow} from '@/js/consts';
+import {kCodeMirror, kEditorScrollInfo} from '@/js/consts';
+import {pOpenEditInWindow} from '@/js/consts-prefs';
 import {saveWindowPosition} from '@/js/dom-util';
 import {API} from '@/js/msg-api';
 import {sessionStore, t} from '@/js/util';

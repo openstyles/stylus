@@ -1,5 +1,6 @@
 import '@/js/dom-init';
-import {kNone, kSidebar, pSync} from '@/js/consts';
+import {kNone, kSidebar} from '@/js/consts';
+import {pSync} from '@/js/consts-prefs';
 import {$create, $root, $toggleDataset} from '@/js/dom';
 import showUnhandledError from '@/js/dom-error';
 import {setupLiveDetails, setupLivePrefs} from '@/js/dom-prefs';

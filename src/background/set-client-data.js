@@ -1,4 +1,5 @@
-import {kBadFavs, kEditorScrollInfo, kPopup, kTabOvr, pEditorTheme, UCD} from '@/js/consts';
+import {kBadFavs, kEditorScrollInfo, kPopup, kTabOvr, UCD} from '@/js/consts';
+import {pEditorTheme} from '@/js/consts-prefs';
 import * as prefs from '@/js/prefs';
 import {FIREFOX} from '@/js/ua';
 import {fetchText, NOP} from '@/js/util';

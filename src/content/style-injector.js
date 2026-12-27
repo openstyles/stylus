@@ -1,4 +1,4 @@
-import {pPatchCsp} from '@/js/consts';
+import {pPatchCsp} from '@/js/consts-prefs';
 import * as msgApi from '@/js/msg-api';
 import {API} from '@/js/msg-api';
 

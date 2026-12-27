@@ -1,5 +1,6 @@
 import '@/js/browser';
-import {kTabOvr, pExposeIframes, pStyleViaASS} from '@/js/consts';
+import {kTabOvr} from '@/js/consts';
+import {pExposeIframes, pStyleViaASS} from '@/js/consts-prefs';
 import {rxIgnorableError} from '@/js/msg-api';
 import {sleep} from '@/js/util';
 import {isOptionSite, optionSites} from './option-sites';

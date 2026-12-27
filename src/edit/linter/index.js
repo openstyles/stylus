@@ -1,4 +1,4 @@
-import {pLintReportDelay} from '@/js/consts';
+import {pLintReportDelay} from '@/js/consts-prefs';
 import {__values} from '@/js/prefs';
 import editor from '../editor';
 import {cms, linters, lintingUpdatedListeners, unhookListeners} from './store';
