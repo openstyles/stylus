@@ -6,7 +6,7 @@ import {animateElement, messageBox, setInputValue} from '@/js/dom-util';
 import {template} from '@/js/localization';
 import {API} from '@/js/msg-api';
 import * as prefs from '@/js/prefs';
-import {getMetaComment, styleSectionsEqual, styleToCss} from '@/js/style-util';
+import {getMetaComment, RX_COMMENTS, styleSectionsEqual, styleToCss} from '@/js/style-util';
 import {clipString, sleep, t} from '@/js/util';
 import {iconize} from './applies-to';
 import editor, {scrollInfo} from './editor';
@@ -587,7 +587,7 @@ export default function SectionsEditor() {
   function importOnPaste(cm, event, text) {
     if (/@-moz-document/i.test(text) &&
         /@-moz-document\s+(url|url-prefix|domain|regexp)\(/i
-          .test(text.replace(/\/\*[^*]*(?:\*(?!\/)[^*]*)*(?:\*\/|$)/g, ''))
+          .test(text.replace(RX_COMMENTS, ''))
     ) {
       event.preventDefault();
       showMozillaFormatImport(text);

@@ -7,7 +7,7 @@ import showUnhandledError, {elError} from '@/js/dom-error';
 import {messageBox} from '@/js/dom-util';
 import {API} from '@/js/msg-api';
 import * as prefs from '@/js/prefs';
-import {getPreprocessorMode, styleToCss} from '@/js/style-util';
+import {getPreprocessorMode, RX_COMMENTS, styleToCss} from '@/js/style-util';
 import {makeUserCssFindFilter, NOP, reuseStyleVars, t} from '@/js/util';
 import cmFactory from './codemirror-factory';
 import editor, {failRegexp} from './editor';
@@ -186,7 +186,7 @@ export default function SourceEditor() {
         (s, body) => body.trim() === comment ? '\n\n' : s)
       .trim();
     // retargeting customized sections if they all have the same target, ignoring comments
-    if (new Set(code.replace(/\/\*[^]*?\*\//g, '').match(rxTarget)).size === 1)
+    if (new Set(code.replace(RX_COMMENTS, '').match(rxTarget)).size === 1)
       code = code.replace(rxTarget, () => target);
     else
       code += '\n\n' + css;
