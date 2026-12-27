@@ -73,6 +73,8 @@ function showUnhandledError(a, b, c, d, err = a /* window.onerror has 5 params *
       elError.remove();
     };
   }
+  if (/Array|Object/.test(({}).toString.call(err)))
+    try { err = JSON.stringify(err); } catch {}
   const msg = (`${err.message || err}`).trim().split(ownRoot).join('');
   let el = [].find.call(elError.$$('summary span'), s => s.innerText === msg);
   if (el) {
