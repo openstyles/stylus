@@ -102,6 +102,7 @@ export const pEditorToggleSave = 'editor.toggle.save';
 export const pExposeIframes = 'exposeIframes';
 export const pFavicons = 'manage.newUI.favicons';
 export const pFaviconsGray = 'manage.newUI.faviconsGray';
+export const pImportStyleState = 'importStyleState';
 export const pKeepAlive = 'keepAlive';
 export const pKeyMap = 'editor.keyMap';
 export const pLintReportDelay = 'editor.lintReportDelay';
