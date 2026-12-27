@@ -2,10 +2,10 @@
 import {
   k_busy, kBadFavs, kNone, pArrowKeysTraverse, pDisableAll, pEditorBeautifyHotkey,
   pEditorColorpickerHotkey, pEditorLinter, pEditorLinterOn, pEditorPanelAutoHide, pEditorTheme,
-  pEditorToggleHotkey,
-  pEditorToggleSave, pExposeIframes, pFavicons, pFaviconsGray, pKeyMap, pLintReportDelay,
-  pLivePreview, pManageNewUi, pManageNewUiTargets, pOpenEditInWindow, pPatchCsp,
-  pPopupTogglerExpanded, pStyleViaASS, pStyleViaXhr, pSync, pUrlInstaller, STORAGE_KEY,
+  pEditorToggleHotkey, pEditorToggleSave, pExposeIframes, pFavicons, pFaviconsGray,
+  pImportStyleState, pKeyMap, pLintReportDelay, pLivePreview, pManageNewUi, pManageNewUiTargets,
+  pOpenEditInWindow, pPatchCsp, pPopupTogglerExpanded, pStyleViaASS, pStyleViaXhr, pSync,
+  pUrlInstaller, STORAGE_KEY,
 } from '@/js/consts';
 import {API} from './msg-api';
 import {swController} from './msg-init'; // also installs API handler for own pages
@@ -51,10 +51,10 @@ const defaults = {
   [pStyleViaXhr + '.sites']: '',
   [pStyleViaXhr + '.sitesOnly']: false,
 
+  [pImportStyleState]: true,      // enable/disable existing styles to match the backup
   [pUrlInstaller]: true,          // auto-open installer page for supported .user.css urls
   'windowPosition': {},           // detached window position
   'compactWidth': 850,
-  'importStyleStates': true,      // enable/disable existing styles to match the backup
 
   // checkbox in style config dialog
   'config.autosave': true,

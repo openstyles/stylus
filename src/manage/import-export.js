@@ -1,6 +1,9 @@
 import * as chromeSync from '@/js/chrome-sync';
-import {IMPORT_THROTTLE, kAppJson, kStyleIdPrefix, STORAGE_KEY, UCD} from '@/js/consts';
+import {
+  IMPORT_THROTTLE, kAppJson, kStyleIdPrefix, pImportStyleState, STORAGE_KEY, UCD,
+} from '@/js/consts';
 import {$create, $toggleDataset} from '@/js/dom';
+import showUnhandledError from '@/js/dom-error';
 import {animateElement, messageBox, scrollElementIntoView} from '@/js/dom-util';
 import {API} from '@/js/msg-api';
 import * as prefs from '@/js/prefs';
@@ -58,7 +61,7 @@ async function collectSettings() {
   ]);
   const prefsObj = deepCopy(prefs.__values);
   // The choice in the import report belongs to the user, not to the backup or Undo.
-  delete prefsObj.importStyleStates;
+  delete prefsObj[pImportStyleState];
   for (const key in prefsObj)
     if (!hasOwn(prefs.__defaults, key))
       delete prefsObj[key];
@@ -128,7 +131,7 @@ async function importFromString(jsonString) {
     .filter(Boolean));
   const oldStylesByName = new Map(oldStyles.map(style => [style.name.trim(), style]));
   const {order: oldOrder, [STORAGE_KEY]: oldPrefs, ...oldLZ} = await collectSettings();
-  const {importStyleStates} = prefs.__values;
+  const importStyleState = prefs.__values[pImportStyleState];
   const toggledIds = [];
   const items = [];
   const GROUP = 30;
@@ -144,6 +147,7 @@ async function importFromString(jsonString) {
   };
   let maxId = [...oldStyles, ...json].reduce((max, item) => Math.max(max, +item?.id || 0), 0);
   let order;
+  let toggling;
   btnImport.disabled = true;
   btnImport.dataset.after = `...`;
   await Promise.all(json.map(analyze));
@@ -200,12 +204,12 @@ async function importFromString(jsonString) {
       (!group || group.length >= GROUP ? items[i + 1] = [] : group).push(item);
       // Compare with the backup first so the report can switch back to its state.
       item[INFO] = {oldStyle, metaEqual, codeEqual, enabled: item.enabled};
-      if (!importStyleStates && oldStyle) item.enabled = oldStyle.enabled;
+      if (!importStyleState && oldStyle) item.enabled = oldStyle.enabled;
     }
   }
 
   async function analyzeStorage(storage) {
-    delete storage[STORAGE_KEY].importStyleStates;
+    delete storage[STORAGE_KEY][pImportStyleState];
     analyzePrefs(storage[STORAGE_KEY], prefs.knownKeys, prefs.__values, true);
     delete storage[STORAGE_KEY];
     order = storage.order;
@@ -249,7 +253,8 @@ async function importFromString(jsonString) {
       stats.added.ids.push(style.id);
       return;
     }
-    if (!!enabled !== !!oldStyle.enabled) toggledIds.push(style.id);
+    if (!enabled !== !oldStyle.enabled)
+      toggledIds.push(style.id);
     if (!metaEqual && !codeEqual) {
       stats.metaAndCode.names.push(reportNameChange(oldStyle, style));
       stats.metaAndCode.ids.push(style.id);
@@ -272,21 +277,9 @@ async function importFromString(jsonString) {
     const numChanged = entries.reduce((sum, [, val]) =>
       sum + (val.dirty ? val.names.length : 0), 0);
     const report = entries.map(renderStats).filter(Boolean);
-    let toggling;
     if (toggledIds.length) {
       report.unshift($create('p', $create('label', [
-        $create('input', {
-          type: 'checkbox',
-          checked: importStyleStates,
-          async onchange() {
-            this.disabled = true;
-            try {
-              await (toggling = toggleEnabled(this));
-            } finally {
-              this.disabled = false;
-            }
-          },
-        }),
+        $create('input', {type: 'checkbox', checked: importStyleState, onchange: toggleEnabled}),
         t('importReportEnableDisable'),
       ])));
     }
@@ -301,20 +294,20 @@ async function importFromString(jsonString) {
       undo();
   }
 
-  async function toggleEnabled(el) {
+  /** @this {HTMLInputElement} */
+  async function toggleEnabled() {
+    this.disabled = true;
+    const state = this.checked;
     const enabled = toggledIds.map(id => {
       // A delayed import notification must not render the old value after a toggle.
       queue.styles.delete(id);
       const previous = oldStylesById.get(id).enabled;
-      return el.checked ? !previous : previous;
+      return state ? !previous : previous;
     });
-    try {
-      await API.styles.toggleMany(toggledIds, enabled);
-      prefs.set('importStyleStates', el.checked);
-    } catch (err) {
-      el.checked = !el.checked;
-      messageBox.alert($create('pre', err.message || Object.values(err).join('\n')));
-    }
+    prefs.set(pImportStyleState, state);
+    // shouldn't throw, so if it does it's a bug
+    await (toggling = API.styles.toggleMany(toggledIds, enabled).catch(showUnhandledError));
+    this.disabled = toggling = false;
   }
 
   function renderStats([id, {ids, names, legend, isOptions, render}]) {
@@ -415,10 +408,10 @@ async function importFromString(jsonString) {
     const label = this.textContent;
     this.textContent = t('undo');
     this.onclick = async () => {
-      const curKeys = Object.keys(await chromeSync.get());
       // Undo imported options without undoing a later change to the report checkbox.
-      if (prefs.__values.importStyleStates) delete oldStorage[STORAGE_KEY]?.importStyleStates;
-      else (oldStorage[STORAGE_KEY] ??= {}).importStyleStates = false;
+      if (prefs.__values[pImportStyleState]) delete oldStorage[STORAGE_KEY]?.[pImportStyleState];
+      else (oldStorage[STORAGE_KEY] ??= {})[pImportStyleState] = false;
+      const curKeys = Object.keys(await chromeSync.get());
       const keysToRemove = curKeys.filter(k => !hasOwn(oldStorage, k));
       await chromeSync.set(oldStorage);
       await chromeSync.remove(keysToRemove);
