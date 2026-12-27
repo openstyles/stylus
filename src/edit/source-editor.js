@@ -7,7 +7,7 @@ import showUnhandledError, {elError} from '@/js/dom-error';
 import {messageBox} from '@/js/dom-util';
 import {API} from '@/js/msg-api';
 import * as prefs from '@/js/prefs';
-import {getPreprocessorMode, styleToCss} from '@/js/style-util';
+import {getPreprocessorMode, RX_COMMENTS, styleToCss} from '@/js/style-util';
 import {makeUserCssFindFilter, NOP, reuseStyleVars, t} from '@/js/util';
 import cmFactory from './codemirror-factory';
 import editor, {failRegexp} from './editor';
@@ -177,14 +177,20 @@ export default function SourceEditor() {
     if (Object.keys(sec0).length === 1) { // the only key is 'code'
       sec0.domains = ['example.com'];
     }
-    return (style.sourceCode = code
+    const css = styleToCss(style);
+    const target = css.slice(0, css.indexOf(' {\n') + 1);
+    const rxTarget = /@-moz-document\s(?:"[^"]*"|'[^']*'|[^"'{])+(?={)/g;
+    code = code
       .replace(/(@name)(?:([\t\x20]+).*|\n)/, (_, k, space) => `${k}${space || ' '}${style.name}`)
       .replace(/\s*@-moz-document[^{]*{([^}]*)}\s*$/g, // stripping dummy sections
         (s, body) => body.trim() === comment ? '\n\n' : s)
-      .trim() +
-      '\n\n' +
-      styleToCss(style)
-    );
+      .trim();
+    // retargeting customized sections if they all have the same target, ignoring comments
+    if (new Set(code.replace(RX_COMMENTS, '').match(rxTarget)).size === 1)
+      code = code.replace(rxTarget, () => target);
+    else
+      code += '\n\n' + css;
+    return (style.sourceCode = code);
   }
 
   function updateMeta(init) {
