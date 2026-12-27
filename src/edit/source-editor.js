@@ -178,16 +178,19 @@ export default function SourceEditor() {
       sec0.domains = ['example.com'];
     }
     const css = styleToCss(style);
-    const target = css.split(' {', 1)[0];
-    let reused;
+    const target = css.slice(0, css.indexOf(' {\n') + 1);
+    const rxTarget = /@-moz-document\s(?:"[^"]*"|'[^']*'|[^"'{])+(?={)/g;
     code = code
       .replace(/(@name)(?:([\t\x20]+).*|\n)/, (_, k, space) => `${k}${space || ' '}${style.name}`)
       .replace(/\s*@-moz-document[^{]*{([^}]*)}\s*$/g, // stripping dummy sections
         (s, body) => body.trim() === comment ? '\n\n' : s)
-      // retargeting customized dummy sections
-      .replace(/@-moz-document\s+domain\((["']?)example\.com\1\)(?=\s*{)/g, () => (reused = target))
       .trim();
-    return (style.sourceCode = reused ? code : code + '\n\n' + css);
+    // retargeting customized sections if they all have the same target, ignoring comments
+    if (new Set(code.replace(/\/\*[^]*?\*\//g, '').match(rxTarget)).size === 1)
+      code = code.replace(rxTarget, () => target);
+    else
+      code += '\n\n' + css;
+    return (style.sourceCode = code);
   }
 
   function updateMeta(init) {
