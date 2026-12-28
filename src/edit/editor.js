@@ -192,7 +192,7 @@ const editor = self.editor = {
       const old = toc.el.$('.' + cls);
       const el = elFirst || toc.el.children[first];
       if (old && old !== el) old.classList.remove(cls);
-      el.classList.add(cls);
+      el?.classList.add(cls);
     }
   },
 
