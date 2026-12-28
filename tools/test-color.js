@@ -2,6 +2,7 @@
 
 const assert = require('node:assert/strict');
 const {describe, mock, test} = require('node:test');
+const {COLOR_RGB, COLOR_HEX, COLOR_HSL} = require('@/js/consts');
 
 describe('color-converter', () => {
   const Color = require('@/js/color/color-converter').default;
@@ -16,7 +17,7 @@ describe('color-converter', () => {
       assert.equal(color.toString(), expected);
     }
     const rgb = str => {
-      const {x, y, z} = Color.parse(str).to(2/*COLOR_RGB*/);
+      const {x, y, z} = Color.parse(str).to(COLOR_RGB);
       return [x, y, z].map(Math.round);
     };
     assert.deepEqual(rgb('hsl(200 50 50)'), rgb('hsl(200 50% 50%)'));
@@ -70,13 +71,13 @@ describe('color-converter', () => {
       ['hwb(200 0% 100%)', '#000', 'hsl(200 0% 0%)'],
       ['hwb(200 100% 0%)', '#fff', 'hsl(200 0% 100%)'],
     ]) {
-      assert.equal(conv(input, 1/*COLOR_HEX*/), hex);
-      assert.equal(conv(input, 3/*COLOR_HSL*/), hsl);
+      assert.equal(conv(input, COLOR_HEX), hex);
+      assert.equal(conv(input, COLOR_HSL), hsl);
     }
   });
 
   test('hex letter case', () => {
-    const conv = (str, hexUppercase) => Color.parse(str).toString(1/*COLOR_HEX*/, {hexUppercase});
+    const conv = (str, hexUppercase) => Color.parse(str).toString(COLOR_HEX, {hexUppercase});
     for (const upper of ['#0A0A0A', '#2C3E50', '#1A2B3C', '#ABC', '#0000000A', '#123456']) {
       const lower = upper.toLowerCase();
       assert.equal(conv(lower, 1), upper);
