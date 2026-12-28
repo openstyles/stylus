@@ -60,6 +60,21 @@ describe('color-converter', () => {
     assert.equal(conv('rgb(25%, 50%, 75%)', 2), 'rgb(25%, 50%, 75%)');
   });
 
+  test('hwb is gray when whiteness + blackness is 100% or more', () => {
+    const conv = (str, type) => Color.parse(str).toString(type, {round: true});
+    for (const [input, hex, hsl] of [
+      ['hwb(0 80% 60%)', '#929292', 'hsl(0 0% 57%)'],
+      ['hwb(120 60% 60%)', '#808080', 'hsl(120 0% 50%)'],
+      ['hwb(200 100% 100%)', '#808080', 'hsl(200 0% 50%)'],
+      ['hwb(200 40% 60%)', '#666', 'hsl(200 0% 40%)'],
+      ['hwb(200 0% 100%)', '#000', 'hsl(200 0% 0%)'],
+      ['hwb(200 100% 0%)', '#fff', 'hsl(200 0% 100%)'],
+    ]) {
+      assert.equal(conv(input, 1/*COLOR_HEX*/), hex);
+      assert.equal(conv(input, 3/*COLOR_HSL*/), hsl);
+    }
+  });
+
   test('hex letter case', () => {
     const conv = (str, hexUppercase) => Color.parse(str).toString(1/*COLOR_HEX*/, {hexUppercase});
     for (const upper of ['#0A0A0A', '#2C3E50', '#1A2B3C', '#ABC', '#0000000A', '#123456']) {

@@ -212,8 +212,14 @@ class Color {
     } else if (type === COLOR_HWB) {
       y = y < 0 ? 0 : y > 100 ? 1 : y / 100;
       z = z < 0 ? 0 : z > 100 ? 1 : z / 100;
-      y = z === 1 ? 0 : 1 - y / (1 - z);
-      z = 1 - z;
+      const sum = y + z;
+      if (sum >= 1) { // a shade of gray per CSS spec
+        z = y / sum;
+        y = 0;
+      } else {
+        z = 1 - z;
+        y = 1 - y / z;
+      }
     } else {
       x /= 255;
       y /= 255;
