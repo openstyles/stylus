@@ -203,10 +203,13 @@ async function showAdvancedOptions() {
     save: values => prefs.set(key, values),
   });
   const options = editor.getEditors()[0].options;
-  popup._contents.classList.add('advanced-options');
-  popup.codebox.getWrapperElement().after(
-    $create('p', t('cm_currentEditorOptions')),
-    $create('pre', formatEditorOptions(options)),
-  );
+  popup._contents.prepend($create('.advanced-options', [
+    $create('div', [hint, popup.codebox.getWrapperElement()]),
+    $create('div', [
+      $create('p', t('cm_currentEditorOptions')),
+      $create('pre', formatEditorOptions(options)),
+    ]),
+  ]));
+  popup.codebox.focus();
   popup.codebox.refresh();
 }

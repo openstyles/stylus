@@ -78,35 +78,28 @@ section.aligned {
 }
 
 #help-popup.big .advanced-options {
-  --pane-height: min(60vh, calc(var(--100dvh) - var(--top) - 13rem));
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 1rem;
-  > .buttons {
-    grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  height: min(65vh, calc(var(--100dvh) - var(--top) - 10rem));
+  > div {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 14rem;
+    min-width: 0;
   }
-  > .CodeMirror + p {
-    grid-area: 1 / 2;
-    align-self: end;
+  p {
+    margin: 0 0 .75rem;
   }
-  > .CodeMirror, > pre {
-    height: var(--pane-height);
+  > div > :last-child {
+    flex: 1 1 0;
+    min-height: 2rem;
   }
-  > pre {
+  > div > pre {
     overflow: auto;
     margin: 3px 0;
     user-select: text;
     white-space: pre-wrap;
     hyphens: none;
-  }
-  @media (max-width: 32rem) {
-    grid-template-columns: minmax(0, 1fr);
-    > .CodeMirror + p {
-      grid-area: auto;
-      margin: .75rem 0 .25rem;
-    }
-    > .CodeMirror, > pre {
-      height: calc(var(--pane-height) / 2);
-    }
   }
 }
