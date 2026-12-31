@@ -1,5 +1,5 @@
 import {CodeMirror, THEMES} from '@/cm';
-import {kEditorSettings, kExclusions, kInclusions, kNone, kOverridden} from '@/js/consts';
+import {kAppJson, kEditorSettings, kExclusions, kInclusions, kNone, kOverridden} from '@/js/consts';
 import {pKeyMap} from '@/js/consts-prefs';
 import {$create} from '@/js/dom';
 import {setupLivePrefs} from '@/js/dom-prefs';
@@ -8,9 +8,10 @@ import {template} from '@/js/localization';
 import {API} from '@/js/msg-api';
 import * as prefs from '@/js/prefs';
 import {debounce, t, tryURL} from '@/js/util';
+import {editorOptions, switches, updateEditorOptions} from './advanced-options';
 import editor from './editor';
 import {keymapHelp} from './keymap-help';
-import {openHotkeyPopup} from './util';
+import {helpPopup, openHotkeyPopup, showCodeMirrorPopup} from './util';
 
 // TODO: allow the user to customize which options are always shown
 // TODO: decide which options are shown by default
@@ -184,4 +185,38 @@ function EditorSettings(ui) {
   ui.$('#colorpicker-settings').onclick = openHotkeyPopup;
   setupLivePrefs(ui);
   ui.$('#keyMap-help').onclick = keymapHelp;
+  ui.$('#advanced-options').onclick = showAdvancedOptions;
+}
+
+function showAdvancedOptions() {
+  const key = 'editor.options';
+  const hint = $create('p', {style: 'hyphens: none; overflow-wrap: normal'}, [
+    t('cm_advancedOptionsHint'), ' ',
+    $create('code', switches.join(', ')),
+  ]);
+  const popup = showCodeMirrorPopup(t('cm_advancedOptions'), hint, {
+    mode: kAppJson,
+    value: JSON.stringify(editorOptions(prefs.get(key)), null, 2),
+    extraKeys: {'Ctrl-Enter': save},
+  });
+  const cm = popup.codebox;
+  cm.setSize(null, 'min(42vh, 18em)');
+  const error = $create('p', {role: 'alert', hidden: true}, t('cm_advancedOptionsInvalid'));
+  popup._contents.append(error, $create('.buttons', [
+    $create('button.save', {onclick: save, title: 'Ctrl-Enter'}, t('styleSaveLabel')),
+    $create('button.cancel', {onclick: () => helpPopup.close()}, t('confirmCancel')),
+    $create('button.reset', {onclick: () => cm.setValue('{}')}, t('genericResetLabel')),
+  ]));
+  cm.on('change', () => { error.hidden = true; });
+
+  function save() {
+    const next = updateEditorOptions(prefs.get(key), cm.getValue());
+    if (!next) {
+      error.hidden = false;
+      cm.focus();
+      return;
+    }
+    prefs.set(key, next);
+    helpPopup.close();
+  }
 }
