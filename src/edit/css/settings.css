@@ -81,7 +81,8 @@ section.aligned {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
-  height: min(65vh, calc(var(--100dvh) - var(--top) - 10rem));
+  height: 65vh;
+  max-height: calc(var(--100dvh) - var(--top) - 10rem);
   > div {
     display: flex;
     flex-direction: column;
