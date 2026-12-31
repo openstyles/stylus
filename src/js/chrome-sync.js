@@ -18,7 +18,7 @@ export const get = /*@__PURE__*/syncApi.get.bind(syncApi);
 /** @type {(what: object) => Promise<void>} */
 export const set = /*@__PURE__*/run.bind(syncApi.set);
 const toLZ = value => value && compressToUTF16(JSON.stringify(value));
-export const unLZ = val => tryJSONparse(decompressFromUTF16(val));
+export const unLZ = val => val && tryJSONparse(decompressFromUTF16(val));
 export const getLZValue = async key => unLZ((await get(key))[key]);
 export const setLZValue = (key, value) => set({[key]: toLZ(value)});
 export const setLZValues = data => set(mapObj(data, toLZ, Object.values(LZ_KEY)));

@@ -4,6 +4,7 @@ import {API} from '@/js/msg-api';
 import * as prefs from '@/js/prefs';
 import {styleToCss} from '@/js/style-util';
 import {clamp, debounce, NOP, t} from '@/js/util';
+import {loading} from './load-style';
 import editor from './editor';
 import * as livePreview from './live-preview';
 import {helpPopup, showCodeMirrorPopup} from './util';
@@ -23,7 +24,7 @@ maybeRestore().then(() => {
 });
 
 async function maybeRestore() {
-  const draft = await API.draftsDB.get(makeId());
+  const [draft] = await Promise.all([API.draftsDB.get(makeId()), loading]);
   let resolve, style, value;
   if (!draft
   || !(style = draft.style)

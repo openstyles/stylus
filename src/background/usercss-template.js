@@ -19,13 +19,13 @@ const DEFAULT = `\
 
 `;
 
-const parseTemplate = async (str = DEFAULT) => (value = [
+const parseTemplate = async str => (value = [
   DEFAULT,
-  str,
+  str ||= DEFAULT,
   await buildMeta(null, str).catch(NOP) || false,
 ]);
 
-export const loadTemplate = () => (value ??= getLZValue(key).then(parseTemplate));
+export const loadTemplate = () => (value ??= getLZValue(key).then(parseTemplate, console.warn));
 
 onStorageChanged.add(changes => {
   if (changes[key])

@@ -92,7 +92,7 @@ export default async function setClientData({
       && prefs.__values['manage.newUI.favicons']
       && prefs.getDbArray(kBadFavs),
   }, PROVIDERS[page]?.(url));
-  const results = await Promise.all(Object.values(jobs));
+  const results = await Promise.all(Object.values(jobs)).catch(console.warn) || [];
   if (pagesForUrl && !pagesForUrl.length)
     delete ownPagesCommitted[url];
   Object.keys(jobs).forEach((id, i) => (jobs[id] = results[i]));

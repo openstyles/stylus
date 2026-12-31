@@ -64,7 +64,8 @@ export async function buildMeta(style, sourceCode) {
   if (!match)
     throw new Error('Could not find metadata.');
   try {
-    const {metadata} = await worker.metaParse(match[0]);
+    const str = style ? match[0] : match[0].replace(/^\s*@name(space)?[^\S\n]+$/gm, '$& ?');
+    const {metadata} = await worker.metaParse(str);
     const res = !style ? metadata : {
       enabled: true,
       sections: [],
