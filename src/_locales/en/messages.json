@@ -116,7 +116,10 @@
     "message": "Advanced options"
   },
   "cm_advancedOptionsHint": {
-    "message": "Advanced options in JSON format. See the <a>CodeMirror v5 documentation</a>. Changes apply when you reopen the editor."
+    "message": "See the <a>CodeMirror v5 documentation</a>. Changes apply when you reopen the editor."
+  },
+  "cm_currentEditorOptions": {
+    "message": "Current editor options"
   },
   "cm_autoCloseBrackets": {
     "message": "Autoclose brackets and quotes",

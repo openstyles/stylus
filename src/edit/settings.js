@@ -204,6 +204,9 @@ async function showAdvancedOptions() {
   });
   const options = editor.getEditors()[0].options;
   popup._contents.classList.add('advanced-options');
-  popup.codebox.getWrapperElement().after($create('pre', formatEditorOptions(options)));
+  popup.codebox.getWrapperElement().after(
+    $create('p', t('cm_currentEditorOptions')),
+    $create('pre', formatEditorOptions(options)),
+  );
   popup.codebox.refresh();
 }
