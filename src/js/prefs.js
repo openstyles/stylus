@@ -91,6 +91,7 @@ const defaults = {
   'manage.newUI.sort': 'title,asc',
   'manage.searchMode': 'meta',
 
+  'editor.options.on': true,      // keep existing CodeMirror overrides enabled
   'editor.options': {},           // CodeMirror.defaults.*
   'editor.toc.expanded': true,    // UI element state: expanded/collapsed
   'editor.options.expanded': true, // UI element state: expanded/collapsed

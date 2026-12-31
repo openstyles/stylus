@@ -113,14 +113,10 @@
     "description": "Label for the option in the editor."
   },
   "cm_advancedOptions": {
-    "message": "Advanced editor options"
+    "message": "Advanced options"
   },
   "cm_advancedOptionsHint": {
-    "message": "Changes apply when you reopen the editor. To copy or cut only selected text, enter {\"lineWiseCopyCut\": false}. Use true or false for these options.",
-    "description": "Keep the JSON example and the values true and false untranslated."
-  },
-  "cm_advancedOptionsInvalid": {
-    "message": "Enter a JSON object with the listed option names and true or false values."
+    "message": "Advanced options in JSON format. See the <a>CodeMirror v5 documentation</a>. Changes apply when you reopen the editor."
   },
   "cm_autoCloseBrackets": {
     "message": "Autoclose brackets and quotes",

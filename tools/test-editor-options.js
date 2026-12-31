@@ -3,31 +3,57 @@
 const assert = require('node:assert/strict');
 const {describe, test} = require('node:test');
 globalThis.__ ??= {MV3: true};
-const {editorOptions, updateEditorOptions} = require('@/edit/advanced-options');
+const {formatEditorOptions, parseEditorOptions} = require('@/edit/advanced-options');
+const {deepMerge} = require('@/js/util');
 
 describe('advanced editor options', () => {
-  const other = {undoDepth: 500, hintOptions: {completeSingle: false}};
-  const before = {...other, spellcheck: true};
-  test('keeps the CodeMirror default until the user opts in', () => {
-    assert.deepEqual(editorOptions({}), {});
-    assert.deepEqual(editorOptions(before), {spellcheck: true});
+  test('shows sorted active options without source text, callbacks or regular expressions', () => {
+    const options = {
+      value: 'body {}',
+      lineNumberFormatter: n => n,
+      undoDepth: 1000,
+      specialChars: /x/,
+      highlightSelectionMatches: {delay: 0, onUpdate() {}, showToken: /x/},
+      gutters: ['CodeMirror-linenumbers'],
+      lineWiseCopyCut: true,
+    };
+    const shown = JSON.parse(formatEditorOptions(options));
+    assert.deepEqual(Object.keys(shown), [
+      'gutters', 'highlightSelectionMatches', 'lineWiseCopyCut', 'undoDepth',
+    ]);
+    assert.deepEqual(shown.highlightSelectionMatches, {delay: 0});
+    assert.equal(options.value, 'body {}');
   });
-  test('edits several options together and preserves other overrides', () => {
-    const values = {lineWiseCopyCut: false, pasteLinesPerSelection: false, dragDrop: true};
-    const updated = updateEditorOptions(before, JSON.stringify(values));
-    assert.deepEqual(updated, {...other, ...values});
-    assert.deepEqual(editorOptions(updated), values);
-    assert.deepEqual(updateEditorOptions(updated, '{}'), other);
-    assert.deepEqual(before, {...other, spellcheck: true});
+
+  test('round trips non-boolean, nested and custom options as data', () => {
+    const options = {
+      lineWiseCopyCut: false,
+      undoDepth: 300,
+      allowDropFileTypes: ['text/css'],
+      hintOptions: {completeSingle: false},
+      lineSeparator: null,
+      customOption: '() => true',
+    };
+    assert.deepEqual(parseEditorOptions(JSON.stringify(options)), options);
+    assert.deepEqual(parseEditorOptions('{}'), {});
   });
-  test('rejects invalid input as a whole without changing any settings', () => {
+
+  test('rejects malformed or non-object JSON and reserved merge keys', () => {
     for (const text of [
-      '{', '[]', 'null', 'true', '1', '"hello"', '{"lineWiseCopyCut":"false"}',
-      '{"lineWiseCopyCut":false,"dragDrop":null}', '{"spellcheck":0}',
-      '{"unknown":true}', '{"lineWrapping":true}', '{"readOnly":true}',
+      '{', '[]', 'null', 'true', '1', '"hello"', '{"test": () => true}',
+      '{"extraKeys":{"__proto__":{}}}', '{"custom":[{"constructor":{}}]}',
     ]) {
-      assert.equal(updateEditorOptions(before, text), undefined, text);
-      assert.deepEqual(before, {...other, spellcheck: true});
+      assert.equal(parseEditorOptions(text), undefined, text);
     }
+  });
+
+  test('permits object settings in place of boolean defaults and keeps nested defaults', () => {
+    const defaults = {matchBrackets: true, styleActiveLine: {nonEmpty: true}};
+    const options = {matchBrackets: {strict: true}, styleActiveLine: {custom: 2}};
+    deepMerge(options, defaults);
+    assert.deepEqual(defaults, {
+      matchBrackets: {strict: true},
+      styleActiveLine: {nonEmpty: true, custom: 2},
+    });
   });
 });

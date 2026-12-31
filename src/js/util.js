@@ -170,7 +170,7 @@ export function deepMerge(src, dst, mergeArrays) {
     else for (const v of src) dst.push(deepMerge(v));
   } else {
     // using an explicit {} that belongs to this `window`
-    if (!dst) dst = {};
+    if (!dst || typeof dst !== 'object' || Array.isArray(dst)) dst = {};
     for (const [k, v] of Object.entries(src)) {
       dst[k] = deepMerge(v, dst[k]);
     }

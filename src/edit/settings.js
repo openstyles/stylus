@@ -1,17 +1,17 @@
 import {CodeMirror, THEMES} from '@/cm';
-import {kAppJson, kEditorSettings, kExclusions, kInclusions, kNone, kOverridden} from '@/js/consts';
+import {kEditorSettings, kExclusions, kInclusions, kNone, kOverridden} from '@/js/consts';
 import {pKeyMap} from '@/js/consts-prefs';
 import {$create} from '@/js/dom';
 import {setupLivePrefs} from '@/js/dom-prefs';
 import {onDetailsToggled} from '@/js/dom-util';
-import {template} from '@/js/localization';
+import {template, tHTML} from '@/js/localization';
 import {API} from '@/js/msg-api';
 import * as prefs from '@/js/prefs';
 import {debounce, t, tryURL} from '@/js/util';
-import {editorOptions, switches, updateEditorOptions} from './advanced-options';
+import {formatEditorOptions, parseEditorOptions} from './advanced-options';
 import editor from './editor';
 import {keymapHelp} from './keymap-help';
-import {helpPopup, openHotkeyPopup, showCodeMirrorPopup} from './util';
+import {openHotkeyPopup, showJSONConfig} from './util';
 
 // TODO: allow the user to customize which options are always shown
 // TODO: decide which options are shown by default
@@ -188,35 +188,22 @@ function EditorSettings(ui) {
   ui.$('#advanced-options').onclick = showAdvancedOptions;
 }
 
-function showAdvancedOptions() {
+async function showAdvancedOptions() {
   const key = 'editor.options';
-  const hint = $create('p', {style: 'hyphens: none; overflow-wrap: normal'}, [
-    t('cm_advancedOptionsHint'), ' ',
-    $create('code', switches.join(', ')),
-  ]);
-  const popup = showCodeMirrorPopup(t('cm_advancedOptions'), hint, {
-    mode: kAppJson,
-    value: JSON.stringify(editorOptions(prefs.get(key)), null, 2),
-    extraKeys: {'Ctrl-Enter': save},
-  });
-  const cm = popup.codebox;
-  cm.setSize(null, 'min(42vh, 18em)');
-  const error = $create('p', {role: 'alert', hidden: true}, t('cm_advancedOptionsInvalid'));
-  popup._contents.append(error, $create('.buttons', [
-    $create('button.save', {onclick: save, title: 'Ctrl-Enter'}, t('styleSaveLabel')),
-    $create('button.cancel', {onclick: () => helpPopup.close()}, t('confirmCancel')),
-    $create('button.reset', {onclick: () => cm.setValue('{}')}, t('genericResetLabel')),
-  ]));
-  cm.on('change', () => { error.hidden = true; });
-
-  function save() {
-    const next = updateEditorOptions(prefs.get(key), cm.getValue());
-    if (!next) {
-      error.hidden = false;
-      cm.focus();
-      return;
-    }
-    prefs.set(key, next);
-    helpPopup.close();
+  const hint = $create('p', tHTML(t('cm_advancedOptionsHint')));
+  const link = hint.$('a');
+  if (link) {
+    link.href = 'https://codemirror.net/5/doc/manual.html#config';
+    link.target = '_blank';
   }
+  const popup = await showJSONConfig(t('cm_advancedOptions'), hint, {
+    value: JSON.stringify(prefs.get(key), null, 2),
+    defaults: '{}',
+    parse: parseEditorOptions,
+    save: values => prefs.set(key, values),
+  });
+  const options = editor.getEditors()[0]?.options || CodeMirror.defaults;
+  popup._contents.classList.add('advanced-options');
+  popup.codebox.getWrapperElement().after($create('pre', formatEditorOptions(options)));
+  popup.codebox.refresh();
 }
