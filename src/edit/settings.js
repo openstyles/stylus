@@ -202,7 +202,7 @@ async function showAdvancedOptions() {
     parse: parseEditorOptions,
     save: values => prefs.set(key, values),
   });
-  const options = editor.getEditors()[0]?.options || CodeMirror.defaults;
+  const options = editor.getEditors()[0].options;
   popup._contents.classList.add('advanced-options');
   popup.codebox.getWrapperElement().after($create('pre', formatEditorOptions(options)));
   popup.codebox.refresh();
