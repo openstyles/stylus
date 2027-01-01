@@ -293,7 +293,10 @@ function colorizeLineViaStyles(state, line, lineHandle) {
     if (!style || !(v = style.indexOf('overlay ')))
       continue;
     if (v > 0) style = style.slice(0, v).trimEnd();
-    if (style !== 'atom' && style !== 'keyword' && style !== 'variable callee')
+    if (style !== 'atom'
+    && style !== 'keyword'
+    && style !== 'variable-3'
+    && style !== 'variable callee')
       continue;
     const start = i > 2 ? styles[i - 2] : 0;
     while (i + 3 < stylesLen && (end = styles[i + 3]) && end.startsWith(style))
