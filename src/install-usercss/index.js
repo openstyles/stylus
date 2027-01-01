@@ -165,7 +165,7 @@ setTimeout(() => !cm && showSpinner($id('header')), 200);
 
   // set updateUrl
   const checker = $('.set-update-url input[type=checkbox]');
-  const updateUrl = tryURL(style.updateUrl || initialUrl || dup && dup.updateUrl);
+  const updateUrl = tryURL(style.updateUrl || initialUrl || dup && dup.updateUrl) || '';
   if (!updateUrl) {
     checker.disabled = true;
   } else if (dup && dup.updateUrl === updateUrl.href) {
