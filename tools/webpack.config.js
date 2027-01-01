@@ -60,17 +60,14 @@ const addWrapper = (banner = INTRO, footer = '})()', test = /\.js$/) => [
 
 function getChunkFileName({chunk}) {
   let res = (chunk.name || chunk.id)
-    .replace(/(^|-)(css|js(?=\W)|js_(color|dlg)|vendor(s-|-overwrites_.+?_))|_js$/g, '')
+    .replace(/(^|-)(css|js(?=\W)|js_(color|dlg)|vendor-overwrites_.+?_)|_js$/g, '')
     .replace(/node_modules(.+?node_modules)?/g, '')
     .replace(/^[-_]+|[-_]+$|(?<=[-_])[-_]+/g, '')
     .replace(/[-_](css|js)(?=$|[-_])/g, '');
   if (res.length > MAX_CHUNKNAME_LEN) {
     res = res.slice(0, MAX_CHUNKNAME_LEN).replace(/[-_][a-z]{0,2}$/, '');
   }
-  res = res.replaceAll('_', '-');
-  if (res === 'dom-util') res = 'common';
-  else if (res.startsWith('lz')) res = 'lz-string';
-  res = this[0] + res + this[1];
+  res = this[0] + res.replaceAll('_', '-') + this[1];
   return res;
 }
 
@@ -158,9 +155,11 @@ module.exports = [
       chunkFilename: getChunkFileName.bind([JS, '.js']),
     },
     optimization: {
+      runtimeChunk: {
+        name: 'common',
+      },
       splitChunks: {
         minChunks: 2,
-        filename: getChunkFileName.bind([JS, '.js']),
         chunks: c => !/jsonlint|lazy|cloud/.test(c.name || c.id),
         cacheGroups: {
           codemirror: {
@@ -173,6 +172,16 @@ module.exports = [
             name: 'codemirror',
             enforce: true,
           },
+          ...Object.fromEntries([
+            [2, 'color', `^${SRC}js/color/`],
+            [1, 'common', `^${SRC}(css|content|js)/|/lz-string(-unsafe)?/`],
+          ].map(([priority, name, test]) => [name, {
+            test: test instanceof RegExp ? test :
+              new RegExp(String.raw`(${test.replaceAll(/[/\\]/g, SEP_ESC)}).*\.(css|js|html)$`),
+            name,
+            priority,
+            enforce: true,
+          }])),
         },
       },
     },
