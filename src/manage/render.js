@@ -1,4 +1,3 @@
-import {kStyleIdPrefix, UCD} from '@/js/consts';
 import {$root, $rootCL, $toggleDataset} from '@/js/dom';
 import {animateElement, scrollElementIntoView} from '@/js/dom-util';
 import {breakWord, template} from '@/js/localization';

@@ -1,5 +1,4 @@
 import {CodeMirror} from '@/cm';
-import {kCodeMirror, kEditorState} from '@/js/consts';
 import {$toggleDataset, cssFieldSizing} from '@/js/dom';
 import {setInputValue} from '@/js/dom-util';
 import {template} from '@/js/localization';

@@ -1,4 +1,3 @@
-import {kAppUrlencoded, kContentType} from '@/js/consts';
 import {uso, usoJson} from '@/js/urls';
 import {tryJSONparse} from '@/js/util';
 import {ignoreChromeError} from '@/js/util-webext';

@@ -1,4 +1,3 @@
-import {kStyleIdPrefix, UCD} from '@/js/consts';
 import {$create, $rootCL, $toggleDataset} from '@/js/dom';
 import {setupLivePrefs} from '@/js/dom-prefs';
 import {showSpinner} from '@/js/dom-util';

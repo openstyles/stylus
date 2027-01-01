@@ -59,6 +59,20 @@ function getBrowserlist() {
     .map(([name, ver]) => `${name} >= ${parseFloat(ver)}`);
 }
 
+function getInlinedConsts(res, {define, describe, lint}) {
+  for (const mod of [
+    require(SRC + '/js/consts'),
+    require(SRC + '/js/consts-prefs'),
+  ]) {
+    for (const [k, v] of Object.entries(mod))
+      res[k] = describe ? {enumerable: true, value: v}
+        : define ? JSON.stringify(v)
+          : lint ? false
+            : v;
+  }
+  return res;
+}
+
 function transESM2var(buf, from) {
   const code = transSourceMap(buf, from, transESM2var).replace(/^import.+/, '');
   const i = code.lastIndexOf('\nexport');
@@ -100,6 +114,7 @@ module.exports = {
   escapeToRe,
   getBrowserlist,
   getBrowserTargets,
+  getInlinedConsts,
   makePatchOptions,
   nukeHtmlSpaces,
   transESM2var,

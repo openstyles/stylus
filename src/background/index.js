@@ -1,7 +1,5 @@
 import './intro';
 import '@/js/browser';
-import {k_msgExec, kBadFavs, kInvokeAPI} from '@/js/consts';
-import {pEditorPanelAutoHide, pKeyMap} from '@/js/consts-prefs';
 import {DNR, getRuleIds, updateDynamicRules, updateSessionRules} from '@/js/dnr';
 import {_execute, onMessage} from '@/js/msg';
 import {API} from '@/js/msg-api';

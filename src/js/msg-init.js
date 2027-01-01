@@ -1,6 +1,5 @@
 /** Don't use this file in content script context! */
 import './browser';
-import {k_busy, k_deepCopy, k_msgExec, kInvokeAPI} from '@/js/consts';
 import {_execute} from './msg';
 import {apiHandler, apiSendProxy, apiSendProxyDebugLog, isTab} from './msg-api';
 import {createPortExec, createPortProxy, initRemotePort} from './port';

@@ -1,5 +1,3 @@
-import {CACHE_DB, DB, kContentType, kInjectionOrder, STATE_DB, UCD} from '@/js/consts';
-import {STORAGE_KEY} from '@/js/consts-prefs';
 import {chromeLocal} from '@/js/storage-util';
 import {CHROME} from '@/js/ua';
 import {deepMerge, sleep} from '@/js/util';

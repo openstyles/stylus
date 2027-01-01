@@ -1,8 +1,4 @@
 import {CodeMirror} from '@/cm';
-import {
-  BIT_COLOR_PCT_X, BIT_COLOR_PCT_Y, BIT_COLOR_PCT_Z, COLOR_HSL, COLOR_HWB, COLOR_RGB, CP,
-  SWATCH_CLS, SWATCH_PROP,
-} from '@/js/consts';
 import {CHROME, FIREFOX} from '@/js/ua';
 import Color, {parseColorFunc} from './color-converter';
 import ColorPicker from './color-picker';

@@ -1,4 +1,3 @@
-import {UCD} from '@/js/consts';
 import {getMetaComment} from '@/js/style-util';
 import {debounce, stringAsRegExp, tryRegExp, tryURL} from '@/js/util';
 import {getByUrl} from './style-manager';

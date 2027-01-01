@@ -54,7 +54,7 @@
   "scripts": {
     "lint": "eslint . --cache",
     "test": "run-p lint test-code",
-    "test-code": "tsx --tsconfig ./jsconfig.json --experimental-test-module-mocks --disable-warning=ExperimentalWarning --test tools/",
+    "test-code": "tsx --tsconfig ./jsconfig.json --experimental-test-module-mocks --disable-warning=ExperimentalWarning --require tests/setup.js --test tests/",
     "update-locales": "tx pull --all --minimum-perc=1 && node tools/fix-transifex.js commit",
     "update-transifex": "tx push -s",
     "build-chrome": "node tools/build.js",

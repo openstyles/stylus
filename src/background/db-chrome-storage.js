@@ -1,4 +1,3 @@
-import {DB} from '@/js/consts';
 import {chromeLocal} from '@/js/storage-util';
 
 let GET_KEYS;

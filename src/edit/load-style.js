@@ -1,5 +1,4 @@
 import {loadCmTheme} from '@/cm';
-import {kEditorState} from '@/js/consts';
 import {swController} from '@/js/msg-init';
 import * as prefs from '@/js/prefs';
 import {chromeLocal} from '@/js/storage-util';

@@ -1,7 +1,3 @@
-import {
-  kAppJson, kContentType, kMainFrame, kPopup, kStyleIds, kSubFrame,
-} from '@/js/consts';
-import {pDisableAll, pPatchCsp, pStyleViaXhr} from '@/js/consts-prefs';
 import {updateSessionRules} from '@/js/dnr';
 import {CLIENT} from '@/js/port';
 import {__values, subscribe} from '@/js/prefs';

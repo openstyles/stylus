@@ -1,4 +1,3 @@
-import {kHocused, kHocusedAttr} from '@/js/consts';
 import {notIncludedInArray} from '@/js/util';
 import {$create, $toggleDataset} from './dom';
 export {default as configDialog} from './dlg/config-dialog'; // must precede message-box

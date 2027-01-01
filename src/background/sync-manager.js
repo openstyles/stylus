@@ -1,7 +1,5 @@
 import '@/js/browser';
 import * as chromeSync from '@/js/chrome-sync';
-import {kNone, UCD} from '@/js/consts';
-import {pSync} from '@/js/consts-prefs';
 import * as prefs from '@/js/prefs';
 import {chromeLocal} from '@/js/storage-util';
 import {RX_META1, styleJSONseemsValid} from '@/js/style-util';

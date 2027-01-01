@@ -1,6 +1,5 @@
 import {CodeMirror} from '@/cm';
 import colorMimicry from '@/js/color/color-mimicry';
-import {pFavicons} from '@/js/consts-prefs';
 import {$root, $toggleDataset} from '@/js/dom';
 import {messageBox} from '@/js/dom-util';
 import {onMessage} from '@/js/msg';

@@ -1,4 +1,3 @@
-import {BIT_DARK, BIT_SYS_DARK, kDark} from '@/js/consts';
 import * as prefs from '@/js/prefs';
 import {debounce, isCssDarkScheme} from '@/js/util';
 import {broadcastExtension} from './broadcast';

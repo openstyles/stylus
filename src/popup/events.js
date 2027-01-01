@@ -1,5 +1,3 @@
-import {UCD} from '@/js/consts';
-import {pSideManager, pSideOptions} from '@/js/consts-prefs';
 import {isTouch} from '@/js/dom';
 import {SPLIT_BTN_MENU} from '@/js/dom-on-load';
 import {configDialog} from '@/js/dom-util';

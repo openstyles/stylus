@@ -1,6 +1,4 @@
 import '@/js/dom-init';
-import {kStyleIdPrefix, kTabOvr, UCD} from '@/js/consts';
-import {pPatchCsp} from '@/js/consts-prefs';
 import {$create, $rootCL, $toggleClasses} from '@/js/dom';
 import {splitLongTooltips} from '@/js/dom-on-load';
 import {sanitizeHtml, template} from '@/js/localization';

@@ -1,6 +1,5 @@
 import '@/js/dom-init';
 import {extraKeys} from '@/cm';
-import {pEditorLinter, pEditorLinterOn} from '@/js/consts-prefs';
 import {$rootCL} from '@/js/dom';
 import {subscribe} from '@/js/prefs';
 import {addEditorCommands} from './codemirror-factory';

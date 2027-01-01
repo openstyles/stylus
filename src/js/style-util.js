@@ -1,5 +1,3 @@
-import {mimeLESS} from '@/js/consts';
-
 export const TO_CSS = {
   domains: 'domain',
   urlPrefixes: 'url-prefix',

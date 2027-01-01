@@ -1,4 +1,3 @@
-import {kStyleIdPrefix, kTabOvrToggle, kTabOvr} from '@/js/consts';
 import {$createLink, $isTextInput} from '@/js/dom';
 import {moveFocus} from '@/js/dom-util';
 import {API} from '@/js/msg-api';

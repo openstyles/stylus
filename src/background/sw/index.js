@@ -1,6 +1,5 @@
 import '../intro'; // sets global.API
 import './keep-alive'; // sets global.keepAlive
-import {CLIENT_DATA_PREFIX, kMainFrame, kSubFrame} from '@/js/consts';
 import {_execute} from '@/js/msg';
 import {initRemotePort} from '@/js/port';
 import {ownRoot} from '@/js/urls';

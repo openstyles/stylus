@@ -1,6 +1,4 @@
 import Color from '@/js/color/color-converter';
-import {COLOR_HEX, COLOR_RGB} from '@/js/consts';
-
 export default function preUso(code, metaStr, vars) {
   const pool = Object.create(null);
   const reCmt = /\/\*\[\[([\w-]+)]]\*\/([0-9a-f]{2}(?=\W)|)/gi;

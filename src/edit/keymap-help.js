@@ -1,5 +1,4 @@
 import {CodeMirror, extraKeys} from '@/cm';
-import {pKeyMap} from '@/js/consts-prefs';
 import {$create} from '@/js/dom';
 import {template} from '@/js/localization';
 import * as prefs from '@/js/prefs';

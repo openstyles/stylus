@@ -1,6 +1,4 @@
 import {CodeMirror, extraKeys} from '@/cm';
-import {kCodeMirror} from '@/js/consts';
-import {pArrowKeysTraverse, pFavicons} from '@/js/consts-prefs';
 import {$create, $root} from '@/js/dom';
 import {animateElement, messageBox, setInputValue} from '@/js/dom-util';
 import {template} from '@/js/localization';

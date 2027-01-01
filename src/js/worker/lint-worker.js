@@ -1,4 +1,3 @@
-import {kAtRuleNoUnknown, kCssPropSuffix, kDeclValue, kGradientDir} from '@/js/consts';
 import {metaLint} from './meta-parser';
 import {load, loadParserlib, loadStylusLang, parserlib, stylusLang} from './util';
 

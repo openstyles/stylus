@@ -1,9 +1,4 @@
-/**
- * WARNING!
- * Used in limited contexts such as the offscreen document.
- * All values are unconditionally inlined via webpack-inline-constant-exports-plugin.
- * Only for pure declarations with no side effects or marked with /*@__PURE__*/
-/** */// TODO: collect consts from the entire code
+// ❗❗❗ Literal strings and numbers only. Inlined via DefinePlugin.
 
 export const CLIENT_DATA_PREFIX = 'data?';
 export const UCD = 'usercssData';

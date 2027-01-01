@@ -1,4 +1,3 @@
-import {kExclusions, kInclusions, kOverridden, kTabOvr} from '@/js/consts';
 import {styleCodeAt} from '@/js/style-util';
 import {themeAllowsStyle} from '../color-scheme';
 import {urlMatchOverride, urlMatchSection} from './matcher';

@@ -1,6 +1,4 @@
 import '@/js/browser';
-import {k_deepCopy, kSidebar} from '@/js/consts';
-import {pSideManager, pSideOptions} from '@/js/consts-prefs';
 import {API} from '@/js/msg-api';
 import {__values} from '@/js/prefs';
 import {CHROME} from '@/js/ua';

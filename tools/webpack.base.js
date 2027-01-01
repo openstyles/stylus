@@ -2,16 +2,22 @@
 
 const path = require('path');
 const {rspack} = require('@rspack/core');
-const {BUILD, DEV, MV3, SRC, CM_PACKAGE_PATH, nukeHtmlSpaces, getBrowserlist} = require('./util');
+const {BUILD, DEV, MV3, SRC, CM_PACKAGE_PATH, nukeHtmlSpaces, getBrowserlist, getInlinedConsts} =
+  require('./util');
 const {RawEnvPlugin} = require('./wp-raw-patch-plugin');
-const {ALIASES, CSS, DST, JS, SHIM, VARS, RAW_VARS, SEP_ESC, SRC_ESC} = require('./webpack.vars');
+const {CSS, DST, JS, SHIM, VARS, RAW_VARS, SEP_ESC, SRC_ESC} = require('./webpack.vars');
 const patchCodemirror = require('./wp-patch-codemirror');
 const patchLESS = require('./wp-patch-less');
 const minimizer = !DEV ? require('./wp-minimizer.js') : [];
 
 const MAX_CHUNKNAME_LEN = 24; // in Windows, path+name is limited to 260 chars
 const sharedPlugins = [
-  new rspack.DefinePlugin(Object.fromEntries(ALIASES)),
+  new rspack.DefinePlugin(getInlinedConsts({
+    $: 'document.querySelector',
+    $$: 'document.querySelectorAll',
+    $id: 'document.getElementById',
+    $tag: 'document.createElement',
+  }, {define: true})),
   (MV3 || BUILD === 'firefox') && new rspack.NormalModuleReplacementPlugin(
     /(scrollbar-chrome-dark|transition-suppressor)\.css$/,
     'data:text/css,'

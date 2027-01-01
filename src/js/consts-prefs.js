@@ -1,3 +1,5 @@
+// ❗❗❗ Literal strings and numbers only. Inlined via DefinePlugin.
+
 export const STORAGE_KEY = 'settings';
 export const pArrowKeysTraverse = 'editor.arrowKeysTraverse';
 export const pDisableAll = 'disableAll';

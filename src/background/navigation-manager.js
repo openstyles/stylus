@@ -1,5 +1,3 @@
-import {kAboutBlank} from '@/js/consts';
-import {pPatchCsp} from '@/js/consts-prefs';
 import {CHROME, FIREFOX} from '@/js/ua';
 import {ownRoot} from '@/js/urls';
 import {deepEqual, NOP} from '@/js/util';

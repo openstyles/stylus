@@ -1,4 +1,3 @@
-import {kAppJson, kContentType, UCD} from '@/js/consts';
 import {getMetaComment} from '@/js/style-util';
 import * as URLS from '@/js/urls';
 import {deepEqual, mapObj, tryURL} from '@/js/util';

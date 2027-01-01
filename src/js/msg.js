@@ -1,4 +1,3 @@
-import {k_busy, kInvokeAPI} from '@/js/consts';
 import {bgReadySignal} from './msg-api';
 
 /** @type {Map<function,boolean>} true: returned value is used as the reply */

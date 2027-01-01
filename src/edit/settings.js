@@ -1,6 +1,4 @@
 import {CodeMirror, THEMES} from '@/cm';
-import {kEditorSettings, kExclusions, kInclusions, kNone, kOverridden} from '@/js/consts';
-import {pKeyMap} from '@/js/consts-prefs';
 import {$create} from '@/js/dom';
 import {setupLivePrefs} from '@/js/dom-prefs';
 import {onDetailsToggled} from '@/js/dom-util';

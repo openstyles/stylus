@@ -1,4 +1,3 @@
-import {k_busy} from '@/js/consts';
 import {CHROME, FIREFOX} from '@/js/ua';
 import {browserWindows} from '@/js/util-webext';
 

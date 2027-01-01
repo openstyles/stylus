@@ -4,6 +4,7 @@ const globals = require('globals');
 const eslintJS = require('@eslint/js');
 const pluginSecureCoding = require('eslint-plugin-secure-coding');
 const pluginStylistic = require('@stylistic/eslint-plugin');
+const {getInlinedConsts} = require('./tools/util');
 
 const WORKERS = ['src/js/worker/**'];
 const SHIMS = 'tools/shim/*.js';
@@ -35,6 +36,7 @@ for (let r of suppressDeprecationRules) {
   r = pluginStylistic.rules[r];
   r.create = new Proxy(r.create, suppressDeprecationHandler);
 }
+getInlinedConsts(SRC_GLOBALS, {lint: true});
 
 let v;
 
@@ -205,7 +207,7 @@ module.exports = [
   //#endregion
   //#region Tooling
   v = {
-    files: ['tools/**/*.mjs', '*.mjs'],
+    files: ['{tests,tools}/**/*.mjs', '*.mjs'],
     ignores: [SHIMS],
     languageOptions: {
       globals: globals.node,
@@ -214,7 +216,7 @@ module.exports = [
   },
   {
     ...v,
-    files: ['tools/**/*.js', '*.js'],
+    files: ['{tests,tools}/**/*.js', '*.js'],
     languageOptions: {...v.languageOptions, sourceType: 'commonjs'},
   },
   //#endregion
@@ -244,6 +246,14 @@ module.exports = [
         $tag: false,
       },
       sourceType: 'module',
+    },
+    rules: {
+      'no-restricted-imports': [2, {
+        patterns: [{
+          group: ['@/js/consts', '@/js/consts-prefs'],
+          message: 'These consts are already inlined via DefinePlugin.',
+        }],
+      }],
     },
   },
   //#endregion

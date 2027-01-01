@@ -1,4 +1,3 @@
-import {UCD} from '@/js/consts';
 import * as URLS from '@/js/urls';
 import {fetchText} from '@/js/util';
 import download from './download';

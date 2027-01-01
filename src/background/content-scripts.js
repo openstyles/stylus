@@ -1,5 +1,4 @@
 import '@/js/browser';
-import {kUrl} from '@/js/consts';
 import * as URLS from '@/js/urls';
 import {NOP, sleep, stringAsRegExpStr} from '@/js/util';
 import {MF, webNavigation} from '@/js/util-webext';

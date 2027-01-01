@@ -1,4 +1,3 @@
-import {kEditorSettings} from '@/js/consts';
 import {template} from '@/js/localization';
 import {t} from '@/js/util';
 

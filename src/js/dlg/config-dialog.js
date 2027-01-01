@@ -1,5 +1,4 @@
 import ColorPicker from '@/js/color/color-picker';
-import {SWATCH_CLS, UCD} from '@/js/consts';
 import {$create, $createLink} from '@/js/dom';
 import {setupLivePrefs} from '@/js/dom-prefs';
 import {important, messageBox} from '@/js/dom-util';

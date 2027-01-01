@@ -1,5 +1,4 @@
 import compareVersion from '@/js/cmpver';
-import {UCD} from '@/js/consts';
 import * as prefs from '@/js/prefs';
 import {calcStyleDigest, getMetaComment, styleSectionsEqual} from '@/js/style-util';
 import {chromeLocal} from '@/js/storage-util';

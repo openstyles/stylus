@@ -1,6 +1,4 @@
 import {CodeMirror} from '@/cm';
-import {kCodeMirror} from '@/js/consts';
-import {pArrowKeysTraverse, pFavicons, pLintReportDelay} from '@/js/consts-prefs';
 import {$root, $rootCL, $toggleDataset} from '@/js/dom';
 import {setupLivePrefs} from '@/js/dom-prefs';
 import {template} from '@/js/localization';

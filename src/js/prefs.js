@@ -1,13 +1,4 @@
 /** Don't use this file in content script context! */
-import {k_busy, kBadFavs, kNone} from './consts';
-import {
-  pArrowKeysTraverse, pDisableAll, pEditorBeautifyHotkey, pEditorColorpickerHotkey, pEditorLinter,
-  pEditorLinterOn, pEditorPanelAutoHide, pEditorTheme, pEditorToggleHotkey, pEditorToggleSave,
-  pExposeIframes, pFavicons, pFaviconsGray, pImportStyleState, pKeyMap, pLintReportDelay,
-  pLivePreview, pManageNewUi, pManageNewUiTargets, pOpenEditInWindow, pPatchCsp,
-  pPopupTogglerExpanded, pStyleViaASS, pStyleViaXhr, pSync, pUrlInstaller,
-  STORAGE_KEY,
-} from './consts-prefs';
 import {API} from './msg-api';
 import {swController} from './msg-init'; // also installs API handler for own pages
 import {deepCopy, deepEqual, describeClient, makePropertyPopProxy} from './util';

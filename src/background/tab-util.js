@@ -1,6 +1,4 @@
 import '@/js/browser';
-import {kBadFavs, kPopup} from '@/js/consts';
-import {pOpenEditInWindow} from '@/js/consts-prefs';
 import * as prefs from '@/js/prefs';
 import {CHROME, FIREFOX} from '@/js/ua';
 import {NOP} from '@/js/util';

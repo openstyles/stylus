@@ -1,7 +1,6 @@
 import {CodeMirror, loadCmTheme, THEME_KEY} from '@/cm';
 import {rxUniBody} from 'cm5-css-mode-mod';
 import {getStyleAtPos, kLineWrapping, disableWrappingForLongLine} from '@/cm/util';
-import {kCodeMirror} from '@/js/consts';
 import {swController} from '@/js/msg-init';
 import * as prefs from '@/js/prefs';
 import {styleJSONseemsValid, styleToCss} from '@/js/style-util';

@@ -1,4 +1,3 @@
-import {kExclusions, kInclusions} from '@/js/consts';
 import {styleCodeAt} from '@/js/style-util';
 import {ownRoot} from '@/js/urls';
 import {globAsRegExpStr, RX_MAYBE_REGEXP, tryURL} from '@/js/util';

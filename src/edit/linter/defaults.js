@@ -1,5 +1,3 @@
-import {kAtRuleNoUnknown, kDeclValue, kGradientDir, kRulesOvr} from '@/js/consts';
-
 const WARNING = {severity: 'warning'};
 const ENABLED_AS_WARNING = [true, WARNING];
 const kNoInvalidPositionDeclaration = 'no-invalid-position-declaration';

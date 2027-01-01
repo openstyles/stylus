@@ -27,12 +27,6 @@ const OUTPUT_MODULE = {
   },
   experiments: {outputModule: true},
 };
-const ALIASES = Object.entries({
-  $: 'document.querySelector',
-  $$: 'document.querySelectorAll',
-  $id: 'document.getElementById',
-  $tag: 'document.createElement',
-});
 const MIRROR_PREFIX = 'http://_/';
 const VARS = {
   API: 'API', // hiding the global from IDE
@@ -69,7 +63,6 @@ const RAW_VARS = {
 };
 
 module.exports = {
-  ALIASES,
   CM_PATH,
   CSS,
   DEBUG,

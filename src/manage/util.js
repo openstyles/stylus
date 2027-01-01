@@ -1,4 +1,3 @@
-import {k_size, UCD} from '@/js/consts';
 import {cssFieldSizing} from '@/js/dom';
 import {formatDate, formatRelativeDate} from '@/js/localization';
 import {debounce, NOP, t} from '@/js/util';

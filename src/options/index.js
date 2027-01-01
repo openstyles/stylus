@@ -1,7 +1,5 @@
 import '@/js/dom-init';
 import '@/js/browser';
-import {kBadFavs} from '@/js/consts';
-import {pKeepAlive} from '@/js/consts-prefs';
 import {$create, $root, $rootCL} from '@/js/dom';
 import {setupConditionalPrefs, setupLivePrefs} from '@/js/dom-prefs';
 import {getEventKeyName, messageBox, setInputValue} from '@/js/dom-util';

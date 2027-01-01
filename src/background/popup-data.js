@@ -1,5 +1,4 @@
 import '@/js/browser';
-import {kAboutBlank, kPopup, kStyleIds, kTabOvrToggle, kUrl} from '@/js/consts';
 import {onConnect, onDisconnect} from '@/js/msg';
 import {CHROME, FIREFOX} from '@/js/ua';
 import {ownRoot, supported} from '@/js/urls';

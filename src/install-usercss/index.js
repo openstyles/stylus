@@ -2,8 +2,6 @@ import '@/js/dom-init';
 import {CodeMirror, loadCmTheme, THEME_KEY} from '@/cm';
 import {disableWrappingForLongLine} from '@/cm/util';
 import compareVersion from '@/js/cmpver';
-import {kNone, UCD} from '@/js/consts';
-import {pFavicons} from '@/js/consts-prefs';
 import {$$remove, $create, $createLink} from '@/js/dom';
 import {configDialog, messageBox, showSpinner} from '@/js/dom-util';
 import {template} from '@/js/localization';

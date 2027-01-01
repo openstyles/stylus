@@ -4,7 +4,7 @@ const fs = require('fs').promises;
 const chalk = require('chalk').default;
 const csslint = require('csslint-mod').default;
 const postcss = require('postcss');
-const {SRC} = require('./util');
+const {SRC} = require('../tools/util');
 
 (async () => {
   process.stdout.write('Linting own CSS');

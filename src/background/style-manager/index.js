@@ -1,10 +1,3 @@
-import {
-  IMPORT_THROTTLE, k_size, kEditorScrollInfo, kExclusions, kInclusions, kOverridden, kTabOvr, kUrl,
-  UCD,
-} from '@/js/consts';
-import {
-  pDisableAll, pExposeIframes, pKeepAlive, pPatchCsp, pStyleViaASS, pStyleViaXhr,
-} from '@/js/consts-prefs';
 import {__values} from '@/js/prefs';
 import {calcStyleDigest, styleCodeAt} from '@/js/style-util';
 import {calcObjSize, isEmptyObj, mapObj, NOP} from '@/js/util';

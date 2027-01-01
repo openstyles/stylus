@@ -1,5 +1,4 @@
 import {CodeMirror} from '@/cm';
-import {CP, kHexUppercase} from '@/js/consts';
 import * as prefs from '@/js/prefs';
 import '@/js/color/color-view';
 import {t} from '@/js/util';

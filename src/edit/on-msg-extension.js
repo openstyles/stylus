@@ -1,4 +1,3 @@
-import {kTabOvr} from '@/js/consts';
 import {onMessage} from '@/js/msg';
 import {API} from '@/js/msg-api';
 import {closeCurrentTab} from '@/js/util-webext';

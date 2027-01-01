@@ -1,4 +1,3 @@
-import {kBadFavs} from '@/js/consts';
 import {API} from '@/js/msg-api';
 import * as URLS from '@/js/urls';
 import {debounce} from '@/js/util';

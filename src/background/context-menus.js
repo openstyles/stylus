@@ -1,5 +1,4 @@
 import '@/js/browser';
-import {kDisableAll, kStyleIds, kTabOvr, kTabOvrToggle} from '@/js/consts';
 import * as prefs from '@/js/prefs';
 import {CHROME} from '@/js/ua';
 import {ownRoot} from '@/js/urls';

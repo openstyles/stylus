@@ -1,5 +1,4 @@
 // WARNING: make sure util-webext.js runs first and sets _deepCopy
-import {k_deepCopy, kApplyPort} from '@/js/consts';
 import {onMessage} from '@/js/msg';
 import {API, isFrame, isTab, TDM, updateTDM} from '@/js/msg-api';
 import * as styleInjector from './style-injector';

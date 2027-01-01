@@ -1,7 +1,6 @@
 /** Registers 'hint' helper and 'autocompleteOnTyping' option in CodeMirror */
 import {CodeMirror} from '@/cm';
 import {getStyleAtPos} from '@/cm/util';
-import {kCssPropSuffix, UCD} from '@/js/consts';
 import * as prefs from '@/js/prefs';
 import {hasOwn, stringAsRegExpStr, tryRegExp} from '@/js/util';
 import {

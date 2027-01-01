@@ -1,4 +1,3 @@
-import {UCD} from '@/js/consts';
 import {getMetaComment} from '@/js/style-util';
 import {deepCopy, makeUserCssFindFilter, reuseStyleVars, t} from '@/js/util';
 import * as styleMan from './style-manager';

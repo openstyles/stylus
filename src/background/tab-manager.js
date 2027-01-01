@@ -1,5 +1,3 @@
-import {kApplyPort, kStyleIds, kUrl} from '@/js/consts';
-import {pKeepAlive} from '@/js/consts-prefs';
 import {onDisconnect} from '@/js/msg';
 import * as prefs from '@/js/prefs';
 import {supported} from '@/js/urls';

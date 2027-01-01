@@ -1,5 +1,3 @@
-import {kSidebar, UCD} from '@/js/consts';
-
 /**
  * WARNING!
  * Used in limited contexts such as the offscreen document.

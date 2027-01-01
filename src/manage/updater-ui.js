@@ -1,4 +1,3 @@
-import {kStyleIdPrefix} from '@/js/consts';
 import {$create, $detach, $toggleClasses} from '@/js/dom';
 import {messageBox, scrollElementIntoView} from '@/js/dom-util';
 import {template} from '@/js/localization';
