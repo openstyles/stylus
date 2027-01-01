@@ -98,6 +98,7 @@ const getBaseConfig = ({vars} = {}) => /** @type {import('@rspack/core').Configu
     parser: {
       'javascript/auto': {node: false},
       'javascript/esm': {node: false},
+      'css/auto': {url: false},
     },
     rules: moduleRules,
   },

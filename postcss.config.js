@@ -9,7 +9,7 @@ const plugins = [
   'postcss-import',
   'postcss-simple-vars',
   kPostcssNested, // see 'nesting-rules' comment
-  !MV3 && ['postcss-preset-env', {
+  !MV3 && ['postcss-preset-env', /**@type import('postcss-preset-env').pluginOptions*/({
     browsers: getBrowserlist(),
     features: {
       'clamp': false, // used intentionally with a fallback
@@ -22,7 +22,7 @@ const plugins = [
       'nesting-rules': false,
       'prefers-color-scheme-query': false, // we manually handle it via cssRules
     },
-  }],
+  })],
 ].filter(Boolean);
 const cfgUnnest = {plugins};
 let cfgNest;

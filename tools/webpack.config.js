@@ -87,7 +87,6 @@ module.exports = [
     },
     optimization: {
       splitChunks: {
-        minChunks: 2,
         chunks: c => !/jsonlint|lazy|cloud/.test(c.name || c.id),
         cacheGroups: {
           codemirror: {
@@ -102,14 +101,17 @@ module.exports = [
           },
           ...Object.fromEntries([
             [2, 'color', `^${SRC}js/color/`],
-            [1, 'common', `^${SRC}(css|content|js)/|/lz-string(-unsafe)?/`],
-          ].map(([priority, name, test]) => [name, {
+            [1, 'common', `^${SRC}(css|content|js)/(?!sync-util)|/lz-string(-unsafe)?/`],
+          ].map(([
+            priority,
+            name,
+            test,
+          ]) => [name, /**@type{import('@rspack/core').OptimizationSplitChunksCacheGroup}*/({
             test: test instanceof RegExp ? test :
               new RegExp(String.raw`(${test.replaceAll(/[/\\]/g, SEP_ESC)}).*\.(css|js|html)$`),
             name,
             priority,
-            enforce: true,
-          }])),
+          })])),
         },
       },
     },
@@ -141,6 +143,7 @@ module.exports = [
       new rspack.CopyRspackPlugin({
         patterns: [
           {context: SRC, from: 'icon/**', to: DST},
+          {context: SRC + CSS, from: 'icons.woff2', to: DST + CSS},
           {context: SRC + 'content', from: 'install*.js', to: DST + JS},
           {context: SRC, from: '_locales/**', to: DST},
           {context: THEME_PATH, from: '*.css', to: DST + CM_PATH},
