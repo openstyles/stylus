@@ -441,6 +441,9 @@
   "importReplaceTooltip": {
     "message": "放弃当前样式的内容，使用已导入样式覆盖它"
   },
+  "importReportEnableDisable": {
+    "message": "启用/停用现有样式以符合备份"
+  },
   "importReportLegendAdded": {
     "message": "个样式已添加"
   },
@@ -1000,6 +1003,15 @@
   "optionsStylusThemes": {
     "message": "在任意 Stylus 页面（包括这个）点击浏览器工具栏的 Stylus 图标，然后点击「寻找样式」"
   },
+  "optionsSyncApiUrlHint": {
+    "message": "若使用 github.com 留空。\nGitea, Forgejo: https://host/api/v1\nGitHub Enterprise: https://host/api/v3"
+  },
+  "optionsSyncBranch": {
+    "message": "分支"
+  },
+  "optionsSyncBranchDefault": {
+    "message": "默认分支"
+  },
   "optionsSyncConnect": {
     "message": "连接"
   },
@@ -1012,8 +1024,17 @@
   "optionsSyncNone": {
     "message": "无"
   },
+  "optionsSyncOwner": {
+    "message": "所有者"
+  },
   "optionsSyncPassword": {
     "message": "密码"
+  },
+  "optionsSyncRepo": {
+    "message": "仓库"
+  },
+  "optionsSyncRepoHint": {
+    "message": "须为现有仓库。\n文件将写入其根目录，因此请使用专用仓库。"
   },
   "optionsSyncStatusConnected": {
     "message": "已连接"
@@ -1058,6 +1079,9 @@
   "optionsSyncSyncNow": {
     "message": "立即同步"
   },
+  "optionsSyncTokenHint": {
+    "message": "GitHub：对此仓库有<Contents: Read and write>权限的细粒度令牌，或具有<repo>权限范围的经典令牌。 \nGitea、Forgejo：具有<write:repository>权限范围的令牌。"
+  },
   "optionsSyncUsername": {
     "message": "用户名"
   },
@@ -1092,6 +1116,12 @@
   },
   "paginationTotal": {
     "message": "总页面"
+  },
+  "panelAutoHide": {
+    "message": "自动隐藏面板"
+  },
+  "panelAutoHideHint": {
+    "message": "如果可开关的面板未处于活动状态，且鼠标光标离开其区域超过一秒，则自动将其隐藏。你可以通过右键点击或长按打开面板，以反转该面板已配置的行为。"
   },
   "parseUsercssError": {
     "message": "Stylus 未能成功解析 UserCSS："
@@ -1205,6 +1235,9 @@
   },
   "saveAsTemplate": {
     "message": "保存为模板"
+  },
+  "saveViaHotkey": {
+    "message": "按下快捷键切换时保存"
   },
   "saved": {
     "message": "已保存"
@@ -1554,6 +1587,9 @@
   },
   "syncErrorRelogin": {
     "message": "同步失败。你已退出登录。\n请尝试在 Stylus 选项里重新登录。"
+  },
+  "syncGithubCompat": {
+    "message": "兼容 GitHub 的"
   },
   "syncStorageErrorSaving": {
     "message": "不能保存该值，请尝试减少文本数量。"

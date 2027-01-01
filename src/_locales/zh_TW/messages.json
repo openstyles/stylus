@@ -444,6 +444,9 @@
   "importReplaceTooltip": {
     "message": "棄用當前樣式內容并用導入樣式覆蓋"
   },
+  "importReportEnableDisable": {
+    "message": "啟用／停用現有樣式以符合備份"
+  },
   "importReportLegendAdded": {
     "message": "已加入"
   },

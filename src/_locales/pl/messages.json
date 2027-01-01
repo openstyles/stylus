@@ -438,6 +438,9 @@
   "importReplaceTooltip": {
     "message": "Odrzuć zawartość bieżącego stylu i nadpisz go przy użyciu importowanego stylu"
   },
+  "importReportEnableDisable": {
+    "message": "Włącz/wyłącz istniejące style, aby dopasować je do kopii zapasowej"
+  },
   "importReportLegendAdded": {
     "message": "dodano"
   },

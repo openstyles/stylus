@@ -406,6 +406,9 @@
   "importReplaceTooltip": {
     "message": "現在のスタイルの内容を破棄し、インポートされたスタイルで上書きする"
   },
+  "importReportEnableDisable": {
+    "message": "存在するスタイルの有効/無効をバックアップに一致させる"
+  },
   "importReportLegendAdded": {
     "message": "件のスタイルを追加しました"
   },

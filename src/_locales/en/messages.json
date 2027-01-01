@@ -108,18 +108,15 @@
     "message": "Click to uninstall",
     "description": "Label for the overlay on a style thumbnail when installed via inline search in the popup"
   },
-  "cm_arrowKeysTraverse": {
-    "message": "Arrow keys ↑↓ traverse sections",
-    "description": "Label for the option in the editor."
-  },
   "cm_advancedOptions": {
     "message": "Advanced options"
   },
   "cm_advancedOptionsHint": {
     "message": "See the <a>CodeMirror v5 documentation</a>. Changes apply when you reopen the editor."
   },
-  "cm_currentEditorOptions": {
-    "message": "Current editor options"
+  "cm_arrowKeysTraverse": {
+    "message": "Arrow keys ↑↓ traverse sections",
+    "description": "Label for the option in the editor."
   },
   "cm_autoCloseBrackets": {
     "message": "Autoclose brackets and quotes",
@@ -136,6 +133,9 @@
   "cm_colorpicker": {
     "message": "Colorpickers for CSS colors",
     "description": "Label for the checkbox controlling colorpicker option for the style editor."
+  },
+  "cm_currentEditorOptions": {
+    "message": "Current editor options"
   },
   "cm_indentWithTabs": {
     "message": "Use tabs with smart indentation",
