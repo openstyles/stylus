@@ -2,7 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const babel = require('@babel/core');
+const {rspack} = require('@rspack/core');
 
 const ROOT = path.dirname(__dirname.replaceAll('\\', '/')) + '/';
 const SRC = ROOT + 'src/';
@@ -66,13 +66,11 @@ function transESM2var(buf, from) {
   const name = Object.assign(/{\s*(\w+)/g, {lastIndex: i}).exec(code)[1];
   const varFn = `'use strict'; var ${name} = (() => {${code.slice(0, i)}\nreturn ${name};})();` +
     code.slice(j);
-  if (MV3) return varFn;
-  const res = babel.transformSync(varFn, {
-    compact: !DEV,
-    minified: !DEV,
+  return MV3 ? varFn : rspack.experiments.swc.transform(varFn, {
+    env: {targets: getBrowserlist()},
+    minify: !DEV,
     sourceMaps: DEV && 'inline',
-  });
-  return res.code;
+  }).then(res => res.code);
 }
 
 function transSourceMap(buf, from, mode) {

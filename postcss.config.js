@@ -1,6 +1,6 @@
 'use strict';
 
-const {getBrowserlist, getBrowserTargets} = require('./tools/util');
+const {getBrowserTargets, getBrowserlist, MV3} = require('./tools/util');
 const targets = Object.fromEntries(getBrowserTargets());
 /** Inverted condition to ignore NaN target when building for a specific target */
 const nesting = !(targets.chrome < 120 || targets.firefox < 117);
@@ -9,7 +9,7 @@ const plugins = [
   'postcss-import',
   'postcss-simple-vars',
   kPostcssNested, // see 'nesting-rules' comment
-  ['postcss-preset-env', {
+  !MV3 && ['postcss-preset-env', {
     browsers: getBrowserlist(),
     features: {
       'clamp': false, // used intentionally with a fallback

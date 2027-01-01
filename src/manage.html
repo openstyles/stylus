@@ -3,10 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title i18n="styleManager"></title>
-
-  <%= htmlWebpackPlugin.tags.headTags %>
 
   <template data-id="style">
     <div class="entry">
@@ -256,17 +253,17 @@
     <div class="settings-column" id="links">
       <details data-pref="manage.links.expanded">
         <summary></summary>
-        <main><% _.forEach([
+        <main><% for (const [url, tl, text] of [
           ['userstyles.world/explore', /*i18n*/'linkGetShareStyles'],
           ['uso.kkx.one/browse/styles', /*i18n*/'linkGetStyles'],
           ['github.com/openstyles/stylus/wiki', /*i18n*/'linkGetHelp'],
           ['github.com/openstyles/stylus', , 'GitHub'],
           ['explore.transifex.com/github-7/Stylus/', /*i18n*/'linkTranslate'],
-        ], ([url, tl, text]) => { if (tl) { %>
+        ]) { if (tl) { %>
           <a href="https://<%= url %>" target="_blank" class="target" i18n="<%= tl %>"></a>
         <% } else { %>
           <a href="https://<%= url %>" target="_blank" class="target"><%= text %></a>
-        <% }}); %>
+        <% }}; %>
         </main>
       </details>
     </div>
@@ -289,6 +286,5 @@
 </head>
 
 <body id="stylus-manage" i18n="dragndrop-hint:dragDropMessage">
-  <%= htmlWebpackPlugin.tags.bodyTags %>
 </body>
 </html>

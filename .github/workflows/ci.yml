@@ -17,9 +17,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        build: [chrome-mv3, firefox, mv2]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -30,20 +27,30 @@ jobs:
         with:
           node-version-file: 'package.json'
 
-      - run: pnpm install --ignore-scripts # ignore postinstall hook
-
-      - name: Test & Build
-        run: pnpm run-p test build-${{matrix.build}}
-        if: ${{matrix.build == 'chrome-mv3'}}
-
-      - name: Build
-        run: pnpm build-${{matrix.build}}
-        if: ${{matrix.build != 'chrome-mv3'}}
-
+      - run: pnpm ci
+      - run: pnpm test
       - run: echo "_REV=$(git describe --abbrev=7)" >> $GITHUB_ENV
-      - name: upload "${{matrix.build}}" to github
+
+      - run: pnpm build-chrome-mv3
+      - name: upload chrome-mv3
         uses: actions/upload-artifact@v7
         with:
-          name: 'stylus-${{matrix.build}}-${{env._REV}}'
-          path: 'dist/*'
+          name: 'stylus-chrome-mv3-${{env._REV}}'
+          path: 'dist-chrome-mv3/*'
+          if-no-files-found: error
+
+      - run: pnpm build-firefox
+      - name: upload firefox
+        uses: actions/upload-artifact@v7
+        with:
+          name: 'stylus-firefox-${{env._REV}}'
+          path: 'dist-firefox-mv2/*'
+          if-no-files-found: error
+
+      - run: pnpm build-mv2
+      - name: upload mv2
+        uses: actions/upload-artifact@v7
+        with:
+          name: 'stylus-mv2-${{env._REV}}'
+          path: 'dist-any-mv2/*'
           if-no-files-found: error

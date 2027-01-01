@@ -1,27 +1,18 @@
 'use strict';
 
 const fs = require('fs');
-const webpack = require('webpack');
+const {rspack} = require('@rspack/core');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
-const HtmlWebpackProcessingPlugin = require('html-webpack-processing-plugin');
-const MiniCssExtractPlugin = require('mini-css-extract-plugin');
-const CopyPlugin = require('copy-webpack-plugin');
 const {RawEnvPlugin} = require('./wp-raw-patch-plugin');
-const {
-  nukeHtmlSpaces, transESM2var, transSourceMap, BUILD, DEV, HMR, FLAVOR, MANIFEST, MV3, SRC,
-} = require('./util');
+const {transESM2var, transSourceMap, DEV, MV3, SRC} = require('./util');
 const augment = require('./webpack.base');
 const {
-  CSS, JS, SHIM, OUTPUT_MODULE, SEP_ESC, THEME_NAMES, THEME_PATH, CM_PATH, DST, ALIASES,
-  VARS, DEBUG, GITHUB_ACTIONS,
+  CSS, JS, SHIM, OUTPUT_MODULE, SEP_ESC, THEME_NAMES, THEME_PATH, CM_PATH, DST, VARS,
+  GET_CLIENT_DATA,
 } = require('./webpack.vars');
+const ScriptTagsPlugin = require('./wp-script-tags-plugin');
+const ManifestPlugin = require('./wp-manifest-plugin');
 
-global.localStorage = {}; // workaround for node 25 and HtmlWebpackPlugin's `...global`
-if (!DEV && fs.existsSync(DST))
-  for (const file of fs.readdirSync(DST))
-    fs.rmSync(DST + file, {recursive: true});
-
-const {PUBLISH} = process.env;
 const PAGE_BG = MV3 ? 'background/sw' : 'background';
 const OFFSCREEN = 'offscreen';
 const PAGES = [
@@ -33,10 +24,6 @@ const PAGES = [
   'sidepanel',
   !MV3 && PAGE_BG,
 ].filter(Boolean);
-const GET_CLIENT_DATA = 'get-client-data';
-const GET_CLIENT_DATA_TAG = {
-  toString: () => `<script src="${JS}${GET_CLIENT_DATA}.js"></script>`,
-};
 const RESOLVE_VIA_SHIM = {
   alias: {
     // for local build when using "link:../cm5-css-mode-mod"
@@ -47,29 +34,13 @@ const RESOLVE_VIA_SHIM = {
     'node_modules',
   ],
 };
-const MAX_CHUNKNAME_LEN = 24; // in Windows, path+name is limited to 260 chars
-const ALIASES_STR = `${
-  DEV ? ', ' + ALIASES.map(([k, v]) => `${k}=${v}.bind(document)`).join(', ') : ''
-};\n`;
+const ALIASES_STR = `;\n`;
 const INTRO = `"use strict";(()=>{ const global=this`;
 const INTRO_ALIASES = INTRO + ALIASES_STR;
 const addWrapper = (banner = INTRO, footer = '})()', test = /\.js$/) => [
-  new webpack.BannerPlugin({raw: true, test, banner}),
-  new webpack.BannerPlugin({raw: true, test, banner: footer, footer: true}),
+  new rspack.BannerPlugin({raw: true, test, banner}),
+  new rspack.BannerPlugin({raw: true, test, banner: footer, footer: true}),
 ];
-
-function getChunkFileName({chunk}) {
-  let res = (chunk.name || chunk.id)
-    .replace(/(^|-)(css|js(?=\W)|js_(color|dlg)|vendor-overwrites_.+?_)|_js$/g, '')
-    .replace(/node_modules(.+?node_modules)?/g, '')
-    .replace(/^[-_]+|[-_]+$|(?<=[-_])[-_]+/g, '')
-    .replace(/[-_](css|js)(?=$|[-_])/g, '');
-  if (res.length > MAX_CHUNKNAME_LEN) {
-    res = res.slice(0, MAX_CHUNKNAME_LEN).replace(/[-_][a-z]{0,2}$/, '');
-  }
-  res = this[0] + res.replaceAll('_', '-') + this[1];
-  return res;
-}
 
 function makeLibrary(entry, name, vars) {
   return augment({
@@ -99,47 +70,6 @@ function makeContentScript(name) {
   });
 }
 
-function makeManifest(files) {
-  let [base, ...mods] = (files[0].sourceFilename.endsWith(MANIFEST) ? files : files.reverse())
-    .map(file => file.data.toString());
-  base = JSON.parse(MV3 ? base.replace('"browser_action"', '"action"') : base);
-  for (let ovr of mods) {
-    ovr = JSON.parse(ovr);
-    for (const [key, val] of Object.entries(ovr)) {
-      const old = base[key];
-      if (Array.isArray(old)) old.push(...val);
-      else if (old && typeof old === 'object') Object.assign(old, val);
-      else base[key] = val;
-    }
-  }
-  const ver = base.version;
-  if (BUILD === 'firefox') {
-    delete base.key;
-  }
-  if (MV3 && (DEBUG || DEV)) {
-    base.permissions.push('declarativeNetRequestFeedback');
-  }
-  if (PUBLISH === 'CWS') {
-    const isStable = ver.endsWith('.0');
-    const extId = isStable
-      ? 'clngdbkpkpeebahjckkjfobafhncgmne'
-      : 'apmmpaebfobifelkijhaljbmpcgbjbdo';
-    if (!isStable) {
-      base.name += ` (beta)`;
-      base.version = ver.replace(/^2\./, '3.');
-    }
-    fs.appendFileSync(process.env.GITHUB_ENV, `EXTENSION_ID=${extId}\n`, 'utf8');
-  }
-  if (GITHUB_ACTIONS) {
-    delete base.key;
-  }
-  if (HMR) {
-    const csp = "script-src 'self' http://localhost:8080; connect-src 'self' *";
-    base.content_security_policy = MV3 ? {extension_pages: csp} : csp;
-  }
-  return JSON.stringify(base, null, 2);
-}
-
 function patchStylus(str) {
   const str2 = str.replace(/(?<=segments=)\[new [$\w]+\.Literal\(([$\w]+)\.join\(", "\)\)]/, '$1');
   if (str === str2) throw new Error(patchStylus.name + ' failed!');
@@ -150,14 +80,12 @@ module.exports = [
 
   augment({
     entry: Object.fromEntries(PAGES.map(p => [p, `@/${p}`])),
+    experiments: {css: true},
     output: {
       filename: JS + '[name].js',
-      chunkFilename: getChunkFileName.bind([JS, '.js']),
+      cssFilename: CSS + '[name].css',
     },
     optimization: {
-      runtimeChunk: {
-        name: 'common',
-      },
       splitChunks: {
         minChunks: 2,
         chunks: c => !/jsonlint|lazy|cloud/.test(c.name || c.id),
@@ -193,38 +121,27 @@ module.exports = [
         IS_BG: MV3 ? 'false' : '(global._bg === true)',
       }),
       ...addWrapper(INTRO_ALIASES),
-      new MiniCssExtractPlugin({
-        filename: getChunkFileName.bind([CSS, '.css']),
-        chunkFilename: getChunkFileName.bind([CSS, '.css']),
-      }),
+      new ManifestPlugin(),
       ...PAGES.map(p => new HtmlWebpackPlugin({
         chunks: [p],
         filename: p + '.html',
-        minify: false, // we use nukeHtmlSpaces
-        template: SRC + p + '.html',
-        templateParameters: (compilation, files, tags, options) => {
-          const {bodyTags, headTags} = tags;
-          // The main entry goes into BODY to improve performance (2x in manage.html)
-          headTags.push(...bodyTags.splice(0, bodyTags.length - 1));
-          if (MV3) headTags.unshift(GET_CLIENT_DATA_TAG);
-          return {
-            __: VARS,
-            compilation: compilation,
-            webpackConfig: compilation.options,
-            htmlWebpackPlugin: {tags, files, options},
-          };
+        minify: {
+          collapseWhitespace: true,
+          minifyCSS: true,
+          removeAttributeQuotes: true,
+          removeComments: true,
+          removeOptionalTags: true,
         },
+        meta: {viewport: 'width=device-width,initial-scale=1.0'},
+        ...fs.existsSync(p = SRC + p + '.html') ? {template: p} : {templateContent: ''},
+        templateParameters: {__: VARS},
         scriptLoading: 'blocking',
-        inject: false,
-        postProcessing: nukeHtmlSpaces,
       })),
-      new HtmlWebpackProcessingPlugin(),
-      new CopyPlugin({
+      new ScriptTagsPlugin(),
+      new rspack.CopyRspackPlugin({
         patterns: [
           {context: SRC, from: 'icon/**', to: DST},
           {context: SRC + 'content', from: 'install*.js', to: DST + JS},
-          {context: SRC, from: MANIFEST.replace('.', `?(-${FLAVOR}*).`), to: MANIFEST,
-            transformAll: makeManifest},
           {context: SRC, from: '_locales/**', to: DST},
           {context: THEME_PATH, from: '*.css', to: DST + CM_PATH},
           ...[
@@ -245,21 +162,8 @@ module.exports = [
           }].filter(Boolean)),
         ],
       }),
-      !GITHUB_ACTIONS && new webpack.ProgressPlugin({
-        progressBar: true,
-        dependencies: false,
-        modules: false,
-      }),
     ].filter(Boolean),
     resolve: RESOLVE_VIA_SHIM,
-    devServer: HMR && {
-      hot: true,
-      liveReload: true,
-      client: {webSocketURL: 'ws://localhost:8080/ws'},
-      devMiddleware: {writeToDisk: true},
-      // allowedHosts: 'all',
-      // headers: {'Access-Control-Allow-Origin': '*'},
-    },
   }),
 
   MV3 && augment({
@@ -284,12 +188,12 @@ module.exports = [
     plugins: [
       new RawEnvPlugin({ENTRY: OFFSCREEN}),
       ...addWrapper(INTRO_ALIASES),
-      new HtmlWebpackPlugin({
+      new rspack.HtmlRspackPlugin({
         chunks: [OFFSCREEN],
         filename: OFFSCREEN + '.html',
-        template: SRC + OFFSCREEN + '.html',
         scriptLoading: 'blocking',
-        inject: false,
+        templateContent: '',
+        minify: true,
       }),
     ],
     resolve: RESOLVE_VIA_SHIM,
@@ -304,9 +208,7 @@ module.exports = [
 
   makeContentScript('apply.js'),
   makeContentScript('hook-uso.js'),
-  MV3 && makeContentScript('hook-uso-page-mv3.js'),
+  // MV3 && makeContentScript('hook-uso-page-mv3.js'),
   makeLibrary('@/js/worker', undefined, {ENTRY: 'worker'}),
   makeLibrary({less: 'less/lib/less-browser/bootstrap'}, 'less'),
 ].filter(Boolean);
-
-module.exports.parallelism = 2;

@@ -23,7 +23,7 @@ export const NOP = () => {};
 export const sleep = ms => new Promise(ms > 0 ? cb => setTimeout(cb, ms) : setTimeout);
 export const stringAsRegExpStr = s => s.replace(/[{}()[\]\\.+*?^$|]/g, '\\$&');
 export const stringAsRegExp = (s, flags) => new RegExp(stringAsRegExpStr(s), flags);
-export const tryURL = URL.parse || !__.MV3 && (url => {
+export const tryURL = __.ENTRY && URL.parse || !__.MV3 && (url => {
   try { if (url) return new URL(url); } catch {}
 });
 /** like stringAsRegExpStr but non-escaped "*" is replaced with ".*" */

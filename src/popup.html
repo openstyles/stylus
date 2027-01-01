@@ -3,10 +3,6 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <%= htmlWebpackPlugin.tags.headTags %>
-
   <%= require('./popup/search.html').default %>
 
   <template data-id="style">
@@ -74,10 +70,10 @@
   <aside id="toggler" class="if-styles">
     <details>
       <summary i18n="toggleStylesHeading" class="non-touch-dimmed"></summary>
-      <% _.forEach([
+      <% [
         /*i18n*/'toggleStylesPerm',
         /*i18n*/'toggleStylesTab',
-      ], (text, i) => { i = i ? 't' : ''; %>
+      ].forEach((text, i) => { i = i ? 't' : ''; %>
       <div>
         <input type="checkbox" data-toggle="+<%= i %>" i18n="title:enableStyleLabel" checked>
         <input type="checkbox" data-toggle="-<%= i %>" i18n="title:disableStyleLabel">
@@ -143,12 +139,12 @@
         <a id="home" class="icon" target="_blank"><i class="i-external"></i></a>
       </header>
       <main>
-        <% _.forEach([
+        <% [
           ['tab', /*i18n*/'styleForceTab'],
           ['domain', /*i18n*/'appliesDomainOption'],
           ['prefix', /*i18n*/'appliesUrlPrefixOption'],
           ['url', /*i18n*/'appliesUrlOption'],
-        ], ([type, text], i) => { %>
+        ].forEach(([type, text], i) => { %>
         <div data-ovr="<%= type %>" data-index="<%= i %>">
           <span i18n="+<%= text %>"></span>
           <label><input type="checkbox"><i class="i-plus"></i></label>
@@ -177,6 +173,5 @@
 </head>
 
 <body id="stylus-popup">
-  <%= htmlWebpackPlugin.tags.bodyTags %>
 </body>
 </html>

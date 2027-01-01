@@ -1,26 +1,21 @@
 'use strict';
 
 const path = require('path');
-const webpack = require('webpack');
-const MiniCssExtractPlugin = require('mini-css-extract-plugin');
-const TerserPlugin = require('terser-webpack-plugin');
-const CssMinimizerPlugin = require('css-minimizer-webpack-plugin');
-const InlineConstantExportsPlugin = require('@automattic/webpack-inline-constant-exports-plugin');
-const {BundleAnalyzerPlugin} = require('webpack-bundle-analyzer');
-const {BUILD, DEV, MV3, SRC, CM_PACKAGE_PATH, ROOT, nukeHtmlSpaces} = require('./util');
+const {rspack} = require('@rspack/core');
+const {BUILD, DEV, MV3, SRC, CM_PACKAGE_PATH, nukeHtmlSpaces, getBrowserlist} = require('./util');
 const {RawEnvPlugin} = require('./wp-raw-patch-plugin');
-const {ALIASES, CSS, DST, FS_CACHE, SHIM, JS, VARS, RAW_VARS, SEP_ESC, SRC_ESC} =
-  require('./webpack.vars');
+const {ALIASES, CSS, DST, JS, SHIM, VARS, RAW_VARS, SEP_ESC, SRC_ESC} = require('./webpack.vars');
 const patchCodemirror = require('./wp-patch-codemirror');
 const patchLESS = require('./wp-patch-less');
+const minimizer = !DEV ? require('./wp-minimizer.js') : [];
 
+const MAX_CHUNKNAME_LEN = 24; // in Windows, path+name is limited to 260 chars
 const sharedPlugins = [
-  new webpack.ids.NamedChunkIdsPlugin({context: SRC + JS}),
-  new InlineConstantExportsPlugin([/[/\\](consts[-\w]*|dom-themer|sync-util)\.js$/]),
-  (MV3 || BUILD === 'firefox') &&
-    new webpack.NormalModuleReplacementPlugin(/scrollbar-chrome-dark\.css$/, 'data:text/css,'),
-  (MV3 || BUILD === 'firefox') &&
-    new webpack.NormalModuleReplacementPlugin(/transition-suppressor\.css$/, 'data:text/css,'),
+  new rspack.DefinePlugin(Object.fromEntries(ALIASES)),
+  (MV3 || BUILD === 'firefox') && new rspack.NormalModuleReplacementPlugin(
+    /(scrollbar-chrome-dark|transition-suppressor)\.css$/,
+    'data:text/css,'
+  ),
 ];
 const patchCJS = {
   loader: './tools/wp-cjs-to-esm-loader.js',
@@ -37,15 +32,20 @@ const patchLZString = {
   loader: './tools/wp-lzstring-loader.js',
   test: require.resolve('lz-string-unsafe'),
 };
-/** @type {import('webpack/types').ModuleOptions['rules']} */
+/** @type {import('@rspack/core').RuleSetRule[]} */
 const moduleRules = [
   {
     test: /\.css$/,
-    use: [
-      MiniCssExtractPlugin.loader,
-      {loader: 'css-loader', options: {importLoaders: 1}},
-      'postcss-loader',
-    ],
+    exclude: /[\\/]node_modules/,
+    type: 'css/auto',
+    loader: 'postcss-loader',
+  },
+  {
+    test: /[\\/]node_modules.*\.css$/,
+    type: 'css/auto',
+    loader: 'builtin:lightningcss-loader',
+    // ❗ Must be present even if empty to enable automatic syntax downgrade using `targets`
+    options: /**@type{import('@rspack/core').LightningcssLoaderOptions}*/({}),
   },
   {
     test: /\.(png|svg|jpe?g|gif|ttf)$/i,
@@ -54,9 +54,9 @@ const moduleRules = [
   !MV3 && {
     test: /\.m?js(\?.*)?$/,
     exclude: [CM_PACKAGE_PATH], // speedup: excluding known ES5 or ES6 libraries
-    loader: 'babel-loader',
-    options: {root: ROOT},
-    resolve: {fullySpecified: false},
+    loader: 'builtin:swc-loader',
+    options: {jsc: {loose: true}},
+    // resolve: {fullySpecified: false},
   },
   {
     loader: 'html-loader',
@@ -74,80 +74,19 @@ const moduleRules = [
   ...patchLESS,
 ].filter(Boolean);
 
-const getTerserConfig = (isOwn, opts, mangle = !isOwn) => new TerserPlugin({
-  ...opts,
-  extractComments: false,
-  terserOptions: {
-    ecma: MV3 ? 2024 : 2017,
-    compress: {
-      /** Used in own code but also in cm/*.js that goes into codemirror.js */
-      global_defs: Object.fromEntries(ALIASES.map(e => ['@' + e[0], e[1]])),
-      join_vars: mangle,
-      pure_getters: true,
-      reduce_funcs: false,
-      sequences: mangle,
-      unsafe_arrows: isOwn,
-      passes: 2, // adds one second but drops debugging artifacts like 0; in place if __.DEBUGLOG
-      ...isOwn && {
-        builtins_ecma: MV3 ? 2024 : 2017,
-        builtins_pure: true,
-        lhs_constants: mangle,
-      },
-    },
-    format: {
-      ascii_only: false,
-      beautify: !mangle, // line numbers in bug reports + no delay in devtools to auto-prettify
-      indent_level: 2,
-      wrap_func_args: false,
-    },
-    mangle: {
-      keep_classnames: true,
-      ...isOwn && !mangle && {
-        keep_fnames: /^(?!(__)?webpack|onScriptComplete)/i,
-        reserved: isOwn ? new Set() : null,
-      },
-    },
-  },
-});
-const rxContent = /apply/;
-const rxVendors = /^less|codemirror|csslint|parserlib|beautify|jsonlint|webdav/;
-const MINIMIZER = DEV ? [] : [
-  getTerserConfig(true, {exclude: RegExp(rxVendors.source + '|' + rxContent.source)}),
-  getTerserConfig(true, {include: rxContent}, true),
-  getTerserConfig(false, {include: rxVendors}),
-  new CssMinimizerPlugin({
-    minimizerOptions: {
-      preset: ['lite', {
-        minifySelectors: true,
-        normalizeWhitespace: false,
-      }],
-    },
-  }),
-];
-
-/**
- * @return {import('webpack/types').Configuration}
- */
-const getBaseConfig = ({entry, vars} = {}) => ({
+const getBaseConfig = ({vars} = {}) => /** @type {import('@rspack/core').Configuration} */({
   mode: DEV ? 'development' : 'production',
-  devServer: false,
+  target: 'browserslist:' + getBrowserlist(),
   output: {
     path: DST,
     filename: '[name].js',
     publicPath: '/',
     iife: false,
     assetModuleFilename: m => m.filename.split('src/')[1] || m,
-    cssFilename: CSS + '[name][ext]',
-    cssChunkFilename: CSS + '[name][ext]',
+    chunkFilename: getChunkFileName.bind([JS, '.js']),
+    cssChunkFilename: getChunkFileName.bind([CSS, '.css']),
+    cssFilename: CSS + '[name].css',
   },
-  cache: !FS_CACHE || {
-    type: 'filesystem',
-    buildDependencies: {
-      config: [__filename],
-    },
-    compression: 'gzip',
-  },
-  // infrastructureLogging: {debug: /webpack\.cache/},
   module: {
     noParse: /[\\/](stylelint|stylus-lang-bundle|less|parserlib|csslint|jsonlint)(\.min)?\.js$/,
     parser: {
@@ -156,11 +95,15 @@ const getBaseConfig = ({entry, vars} = {}) => ({
     },
     rules: moduleRules,
   },
+  node: {
+    global: false,
+  },
   optimization: {
+    chunkIds: 'named',
     concatenateModules: true, // makes DEV code run faster
-    chunkIds: false,
+    inlineExports: true, // to match prod in dev
     mangleExports: false,
-    minimizer: MINIMIZER,
+    minimizer,
   },
   resolve: {
     alias: {
@@ -180,17 +123,27 @@ const getBaseConfig = ({entry, vars} = {}) => ({
   plugins: [
     ...sharedPlugins,
     vars && new RawEnvPlugin(...vars),
-    +process.env.PROFILE && new webpack.debug.ProfilingPlugin({
-      outputPath: __dirname + `/../webpack-profile-${entry}.json`,
-    }),
-  ].filter(Boolean),
+  ],
 });
 
+function getChunkFileName({chunk}) {
+  let res = (chunk.name || chunk.id)
+    .replace(/src[-_]|(?<=^|[-_/])(css|js(?=\W)|js_(color|dlg)|vendor.*?_.+?_)|_js$/g, '')
+    .replace(/node_modules(.+?node_modules)?/g, '')
+    .replace(/^[-_]+|[-_]+$|(?<=[-_])[-_]+/g, '')
+    .replace(/[-_](css|js)(?=$|[-_])/g, '');
+  if (res.length > MAX_CHUNKNAME_LEN) {
+    res = res.slice(0, MAX_CHUNKNAME_LEN).replace(/[-_][a-z]{0,2}$/, '');
+  }
+  res = this[0] + res.replaceAll('_', '-') + this[1];
+  return res;
+}
+
 /**
- * @param {import('webpack/types').Configuration} ovr
- * @param {import('webpack/types').Configuration} [base]
+ * @param {import('@rspack/core').Configuration} ovr
+ * @param {import('@rspack/core').Configuration} [base]
  * @param {{}} [vars]
- * @return {import('webpack/types').Configuration}
+ * @return {import('@rspack/core').Configuration}
  */
 function augment(ovr, base, vars) {
   if (!ovr) {
@@ -202,22 +155,15 @@ function augment(ovr, base, vars) {
       ovr.entry = Object.fromEntries(entry.map(e => [path.basename(e, '.js'), e]));
     }
     entry = Object.keys(ovr.entry);
-    if (FS_CACHE) {
-      ovr.cache = {
-        ...ovr.cache,
-        // Differentiating by MV2/MV3 because targeted browsers are different in babel and postcss
-        name: [MV3 ? 'mv3' : 'mv2', ...entry].join('-'),
-      };
-    }
-    if (+process.env.REPORT) {
-      (ovr.plugins || (ovr.plugins = [])).push(
-        new BundleAnalyzerPlugin({
-          analyzerMode: 'static',
-          openAnalyzer: false,
-          reportFilename: DST + (entry.length > 1 ? '' : '.' + entry[0]) + '.report.html',
-        })
-      );
-    }
+    // if (+process.env.REPORT) {
+    //   (ovr.plugins || (ovr.plugins = [])).push(
+    //     new BundleAnalyzerPlugin({
+    //       analyzerMode: 'static',
+    //       openAnalyzer: false,
+    //       reportFilename: DST + (entry.length > 1 ? '' : '.' + entry[0]) + '.report.html',
+    //     })
+    //   );
+    // }
     const mSrc = /@\/(content)?/.exec(Object.values(ovr.entry));
     if (mSrc)
       vars = [{...VARS, ...vars}, {...RAW_VARS}];

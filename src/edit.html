@@ -2,10 +2,6 @@
 <html id="stylus" class="normal-layout">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <%= htmlWebpackPlugin.tags.headTags %>
-
   <%= require('./edit/global-search.html').default %>
   <%= require('./edit/sections-editor.html').default %>
   <template data-id="appliesTo"><%= require('./edit/applies-to.html').default %></template>
@@ -181,6 +177,5 @@
 </head>
 
 <body id="stylus-edit" class="dvh100">
-  <%= htmlWebpackPlugin.tags.bodyTags %>
 </body>
 </html>
