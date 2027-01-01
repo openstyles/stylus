@@ -365,12 +365,12 @@ export default function ColorPicker(cm) {
           const el = document.activeElement;
           const inputs = Object.values($inputs[currentFormat]);
           const lastInput = inputs[inputs.length - 1];
-          if (key === 'Tab' && shift && el === inputs[0]) {
+          if (key !== 'Tab') {
+            if (!shift) setFromFormatElement({shiftKey: key === 'PageUp'});
+          } else if (shift && el === inputs[0]) {
             maybeFocus(lastInput);
-          } else if (key === 'Tab' && !shift && el === lastInput) {
+          } else if (!shift && el === lastInput) {
             maybeFocus(inputs[0]);
-          } else if (key !== 'Tab' && !shift) {
-            setFromFormatElement({shift: key === 'PageUp' || shift});
           } else {
             return;
           }
