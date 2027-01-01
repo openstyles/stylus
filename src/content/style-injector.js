@@ -307,7 +307,7 @@ function initAss() {
   if (!__.ENTRY && (__.B_FIREFOX || __.B_ANY && FF)) try {
     // Firefox-only as Chrome would need a script in PAGE world + nontrivial CustomEvent messaging,
     // and anyway the option is intended for CSP style-src circumvention in Firefox.
-    const O = wrapAss ? window.wrappedJSObject.Object : Object;
+    const O = window.wrappedJSObject.Object;
     const hideOwnAss = (arr, addOwn) => {
       let len = 0;
       for (let i = 0; i < arr.length; i++) {
