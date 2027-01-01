@@ -208,7 +208,7 @@ module.exports = [
 
   makeContentScript('apply.js'),
   makeContentScript('hook-uso.js'),
-  // MV3 && makeContentScript('hook-uso-page-mv3.js'),
+  MV3 && makeContentScript('hook-uso-page-mv3.js'),
   makeLibrary('@/js/worker', undefined, {ENTRY: 'worker'}),
   makeLibrary({less: 'less/lib/less-browser/bootstrap'}, 'less'),
 ].filter(Boolean);
