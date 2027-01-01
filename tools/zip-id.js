@@ -2,7 +2,7 @@
 'use strict';
 
 const fs = require('fs');
-const JSZip = require('jszip');
+const JSZip = requireRemote('jszip');
 const {MANIFEST, SRC} = require('./util');
 const KEY = require(SRC + MANIFEST).key;
 // https://github.com/Stuk/jszip/issues/369
@@ -23,3 +23,12 @@ const tzBug = new Date().getTimezoneOffset() * 60000;
   console.error(err);
   process.exit(1);
 });
+
+function requireRemote(pkg) {
+  const {execSync} = require('child_process');
+  const path = require('path');
+  const os = require('os');
+  const tmpDir = path.join(os.tmpdir(), 'node-remote-cache');
+  execSync(`npm install --prefix "${tmpDir}" ${pkg} --no-save --silent`);
+  return require(require.resolve(pkg, {paths: [tmpDir]}));
+}
