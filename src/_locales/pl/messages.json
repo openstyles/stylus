@@ -82,6 +82,12 @@
   "clickToUninstall": {
     "message": "Kliknij, aby odinstalować"
   },
+  "cm_advancedOptions": {
+    "message": "Opcje zaawansowane"
+  },
+  "cm_advancedOptionsHint": {
+    "message": "Zapoznaj się z <a>dokumentacją CodeMirror v5</a>. Zmiany zaczną obowiązywać po ponownym otwarciu edytora."
+  },
   "cm_arrowKeysTraverse": {
     "message": "Klawisze strzałek ↑↓ przemierzają sekcje"
   },
@@ -96,6 +102,9 @@
   },
   "cm_colorpicker": {
     "message": "Próbniki kolorów CSS"
+  },
+  "cm_currentEditorOptions": {
+    "message": "Bieżące opcje edytora"
   },
   "cm_indentWithTabs": {
     "message": "Użyj tabulacji z inteligentnym wcięciem"

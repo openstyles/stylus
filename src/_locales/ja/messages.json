@@ -79,6 +79,12 @@
   "clickToUninstall": {
     "message": "クリックでアンインストール"
   },
+  "cm_advancedOptions": {
+    "message": "詳細オプション"
+  },
+  "cm_advancedOptionsHint": {
+    "message": "<a>CodeMirror v5 説明書</a>を参照。変更は次回エディタを開いたときに反映されます。"
+  },
   "cm_arrowKeysTraverse": {
     "message": "矢印キー↑↓セクション移動"
   },
@@ -93,6 +99,9 @@
   },
   "cm_colorpicker": {
     "message": "CSSの色選択ツールを使用する"
+  },
+  "cm_currentEditorOptions": {
+    "message": "現在のエディタのオプション"
   },
   "cm_indentWithTabs": {
     "message": "スマートインデントにタブ文字を使用"
@@ -851,7 +860,7 @@
     "message": "ポップアップアクションのサイドパネル"
   },
   "optionSidePanelActionsHint": {
-    "message": "標準モード（「$optPopup$」オプションが有効になっていない状態）でポップアップを使用時に、サイドパネルで開くアクション。\n\n右クリック、もしくは、ポップアップ内の対応するボタンを長押しでも可能。",
+    "message": "標準モード（「$optPopup$」オプションが有効になっていない状態）でポップアップを使用時に、サイドパネルで開くアクション。\n\n右クリック、もしくは、ポップアップ内の対応するボタンを長押しでも操作可能。",
     "placeholders": {
       "optPopup": {
         "content": "$1"
@@ -859,7 +868,7 @@
     }
   },
   "optionSidePanelNumberHint": {
-    "message": "1...99: 項目の最小値、\n0: 常にサイドパネル、\n-1: 常にポップアップ。"
+    "message": "1...99: 項目の最小値を指定、\n0: 常にサイドパネル表示、\n-1: 常にポップアップ表示。"
   },
   "optionSidePanelPopup": {
     "message": "サイドパネルでポップアップを開く"
