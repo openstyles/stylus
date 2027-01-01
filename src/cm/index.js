@@ -66,7 +66,7 @@ const rxNonSpace = /\S/;
   // CodeMirror miserably fails on keyMap='' so let's ensure it's not
   if (!prefs.__values[pKeyMap])
     prefs.reset(pKeyMap);
-  deepMerge(prefs.__values['editor.options'], Object.assign(CodeMirror.defaults, {
+  Object.assign(CodeMirror.defaults, {
     autoCloseBrackets: prefs.__values['editor.autoCloseBrackets'],
     mode: 'css',
     lineNumbers: true,
@@ -86,7 +86,9 @@ const rxNonSpace = /\S/;
     maxHighlightLength: 100e3,
     workTime: 50,
     undoDepth: 1000,
-  }));
+  });
+  if (prefs.__values['editor.options.on'])
+    deepMerge(prefs.__values['editor.options'], CodeMirror.defaults);
 })();
 
 // Adding hotkeys to some keymaps except 'basic' which is primitive by design

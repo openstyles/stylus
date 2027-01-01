@@ -1,11 +1,12 @@
 import {CodeMirror, extraKeys, THEME_KEY} from '@/cm';
+import {kAppJson} from '@/js/consts';
 import {pEditorBeautifyHotkey, pEditorToggleHotkey, pKeyMap} from '@/js/consts-prefs';
 import {$create, $createFragment, $root} from '@/js/dom';
 import {getEventKeyName, messageBox, moveFocus} from '@/js/dom-util';
 import {tHTML} from '@/js/localization';
 import {createPortProxy} from '@/js/port';
 import * as prefs from '@/js/prefs';
-import {clipString, t} from '@/js/util';
+import {clipString, t, tryJSONparse} from '@/js/util';
 import {workerPath} from '@/js/urls';
 import editor from './editor';
 
@@ -238,6 +239,62 @@ export function showCodeMirrorPopup(title, html, options) {
   });
 
   return popup;
+}
+
+export async function showJSONConfig(title, hint, {
+  defaults, value, hintOptions, parse = tryJSONparse, save,
+}) {
+  await import(/* webpackChunkName: "jsonlint" */'@/cm/jsonlint-bundle');
+  const popup = showCodeMirrorPopup(title, hint, {
+    extraKeys: {'Ctrl-Enter': onSave},
+    hintOptions,
+    lint: true,
+    mode: kAppJson,
+    value: value || defaults,
+    readOnly: false,
+    disableInput: false,
+  });
+  const cm = popup.codebox;
+  popup._contents.appendChild($create('.buttons', [
+    $create('button.save', {onclick: onSave, title: 'Ctrl-Enter'}, t('styleSaveLabel')),
+    $create('button.cancel', {onclick: onCancel}, t('confirmClose')),
+    $create('button.reset', {onclick: onReset, title: t('linterResetMessage')},
+      t('genericResetLabel')),
+  ]));
+  cm.on('changes', updateButtons);
+  updateButtons();
+  return popup;
+
+  function onCancel() {
+    helpPopup.close();
+    editor.closestVisible().focus();
+  }
+
+  function onReset() {
+    cm.setValue(defaults);
+    cm.focus();
+  }
+
+  async function onSave(event) {
+    if (event instanceof Event) event.preventDefault();
+    const json = parse(cm.getValue());
+    if (!json) {
+      await messageBox.alert(t('linterJSONError'), 'danger lint-config', title, {
+        buttons: [t('confirmOK')],
+      });
+    } else {
+      save(json);
+      cm.markClean();
+      updateButtons();
+    }
+    cm.focus();
+  }
+
+  function updateButtons() {
+    popup.$('.save').disabled = cm.isClean();
+    popup.$('.reset').disabled = cm.getValue() === defaults;
+    popup.$('.cancel').textContent = t(cm.isClean() ? 'confirmClose' : 'confirmCancel');
+  }
 }
 
 export function trimCommentLabel(str, limit = 1000) {

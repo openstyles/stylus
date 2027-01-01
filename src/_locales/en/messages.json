@@ -112,6 +112,15 @@
     "message": "Arrow keys ↑↓ traverse sections",
     "description": "Label for the option in the editor."
   },
+  "cm_advancedOptions": {
+    "message": "Advanced options"
+  },
+  "cm_advancedOptionsHint": {
+    "message": "See the <a>CodeMirror v5 documentation</a>. Changes apply when you reopen the editor."
+  },
+  "cm_currentEditorOptions": {
+    "message": "Current editor options"
+  },
   "cm_autoCloseBrackets": {
     "message": "Autoclose brackets and quotes",
     "description": "Label for the checkbox in the style editor."

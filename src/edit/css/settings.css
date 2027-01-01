@@ -76,3 +76,31 @@ section.aligned {
     padding-left: .25em;
   }
 }
+
+#help-popup.big .advanced-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  height: 65vh;
+  max-height: calc(var(--100dvh) - var(--top) - 10rem);
+  > div {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 14rem;
+    min-width: 0;
+  }
+  p {
+    margin: 0 0 .75rem;
+  }
+  > div > :last-child {
+    flex: 1 1 0;
+    min-height: 2rem;
+  }
+  > div > pre {
+    overflow: auto;
+    margin: 3px 0;
+    user-select: text;
+    white-space: pre-wrap;
+    hyphens: none;
+  }
+}

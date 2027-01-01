@@ -1,10 +1,7 @@
 import {getLZValue, LZ_KEY, setLZValue} from '@/js/chrome-sync';
-import {kAppJson} from '@/js/consts';
 import {$create, $createFragment, $createLink} from '@/js/dom';
-import {messageBox} from '@/js/dom-util';
-import {t, tryJSONparse} from '@/js/util';
-import editor from '../editor';
-import {helpPopup, showCodeMirrorPopup, worker} from '../util';
+import {t} from '@/js/util';
+import {helpPopup, showJSONConfig, worker} from '../util';
 import {DEFAULTS} from './defaults';
 import {curLinter} from './engines';
 import {getIssues} from './reports';
@@ -18,14 +15,11 @@ const linterLinks = [
   'https://github.com/CSSLint/csslint/wiki/Rules',
   'https://stylelint.io/user-guide/rules/',
 ];
-let cmDlg;
 let knownRules;
 let isStylelint;
-let popup;
 
 export async function showLintConfig() {
   RULES[curLinter] ||= await worker.getRules(curLinter);
-  await import(/* webpackChunkName: "jsonlint" */'@/cm/jsonlint-bundle');
   isStylelint = curLinter === 'stylelint';
   const config = await getLZValue(LZ_KEY[curLinter]);
   const defaults = DEFAULTS[curLinter];
@@ -56,29 +50,16 @@ export async function showLintConfig() {
         cfg[id] = 0;
   }
   defaultConfig[curLinter] = stringifyConfig(defaults);
-  popup = showCodeMirrorPopup(title, $create('p', [
+  const popup = await showJSONConfig(title, $create('p', [
     $createLink(linterLinks[+isStylelint], t('linterRulesLink')),
     !isStylelint ? ' ' + t('linterCSSLintSettings') : '',
   ]), {
-    extraKeys: {'Ctrl-Enter': onConfigSave},
     hintOptions: {hint},
-    lint: true,
-    mode: kAppJson,
-    value: config ? stringifyConfig({...defaults, ...config}) : defaultConfig[curLinter],
+    defaults: defaultConfig[curLinter],
+    value: config && stringifyConfig({...defaults, ...config}),
+    save: onConfigSave,
   });
-  popup._contents.appendChild(
-    $create('div', [
-      $create('.buttons', [
-        $create('button.save', {onclick: onConfigSave, title: 'Ctrl-Enter'},
-          t('styleSaveLabel')),
-        $create('button.cancel', {onclick: onConfigCancel}, t('confirmClose')),
-        $create('button.reset', {onclick: onConfigReset, title: t('linterResetMessage')},
-          t('genericResetLabel')),
-      ]),
-    ]));
-  cmDlg = popup.codebox;
-  cmDlg.focus();
-  cmDlg.addOverlay({
+  popup.codebox.addOverlay({
     token(stream) {
       const tok = stream.baseToken();
       if (tok && tok.type === 'string property') {
@@ -91,9 +72,6 @@ export async function showLintConfig() {
       stream.pos += tok ? tok.size : 1e9;
     },
   });
-  cmDlg.on('changes', updateConfigButtons);
-  updateConfigButtons();
-  popup.onClose.add(onConfigClose);
 }
 
 export async function showLintHelp() {
@@ -192,32 +170,7 @@ function hint(cm) {
   };
 }
 
-function onConfigCancel() {
-  helpPopup.close();
-  editor.closestVisible().focus();
-}
-
-function onConfigClose() {
-  cmDlg = null;
-}
-
-function onConfigReset(event) {
-  event.preventDefault();
-  cmDlg.setValue(defaultConfig[curLinter]);
-  cmDlg.focus();
-  updateConfigButtons();
-}
-
-async function onConfigSave(event) {
-  if (event instanceof Event) {
-    event.preventDefault();
-  }
-  const json = tryJSONparse(cmDlg.getValue());
-  if (!json) {
-    showLinterErrorMessage(curLinter, t('linterJSONError'));
-    cmDlg.focus();
-    return;
-  }
+function onConfigSave(json) {
   const cfg = getConfigRules(json);
   const defaults = getConfigRules(DEFAULTS[curLinter]);
   // Explicitly disabling rules enabled in our defaults but not present in the user config
@@ -227,9 +180,6 @@ async function onConfigSave(event) {
     else if (!cfg[id] && !defaults[id]) delete cfg[id];
   }
   setLZValue(LZ_KEY[curLinter], json);
-  cmDlg.markClean();
-  cmDlg.focus();
-  updateConfigButtons();
 }
 
 function getConfigRules(c) {
@@ -239,17 +189,4 @@ function getConfigRules(c) {
 function stringifyConfig(config) {
   return JSON.stringify(config, null, 2)
     .replace(/\[\s*(\w+)\s*,\s*{\s*("severity":\s*"\w+")\s*}\s*]/g, '[$1, {$2}]');
-}
-
-async function showLinterErrorMessage(title, contents) {
-  await messageBox.alert(contents, 'danger lint-config', title, {
-    buttons: [t('confirmOK')],
-  });
-  popup?.codebox?.focus();
-}
-
-function updateConfigButtons() {
-  popup.$('.save').disabled = cmDlg.isClean();
-  popup.$('.reset').disabled = cmDlg.getValue() === defaultConfig[curLinter];
-  popup.$('.cancel').textContent = t(cmDlg.isClean() ? 'confirmClose' : 'confirmCancel');
 }

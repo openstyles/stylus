@@ -4,13 +4,14 @@ import {pKeyMap} from '@/js/consts-prefs';
 import {$create} from '@/js/dom';
 import {setupLivePrefs} from '@/js/dom-prefs';
 import {onDetailsToggled} from '@/js/dom-util';
-import {template} from '@/js/localization';
+import {template, tHTML} from '@/js/localization';
 import {API} from '@/js/msg-api';
 import * as prefs from '@/js/prefs';
 import {debounce, t, tryURL} from '@/js/util';
+import {formatEditorOptions, parseEditorOptions} from './advanced-options';
 import editor from './editor';
 import {keymapHelp} from './keymap-help';
-import {openHotkeyPopup} from './util';
+import {openHotkeyPopup, showJSONConfig} from './util';
 
 // TODO: allow the user to customize which options are always shown
 // TODO: decide which options are shown by default
@@ -184,4 +185,31 @@ function EditorSettings(ui) {
   ui.$('#colorpicker-settings').onclick = openHotkeyPopup;
   setupLivePrefs(ui);
   ui.$('#keyMap-help').onclick = keymapHelp;
+  ui.$('#advanced-options').onclick = showAdvancedOptions;
+}
+
+async function showAdvancedOptions() {
+  const key = 'editor.options';
+  const hint = $create('p', tHTML(t('cm_advancedOptionsHint')));
+  const link = hint.$('a');
+  if (link) {
+    link.href = 'https://codemirror.net/5/doc/manual.html#config';
+    link.target = '_blank';
+  }
+  const popup = await showJSONConfig(t('cm_advancedOptions'), hint, {
+    value: JSON.stringify(prefs.get(key), null, 2),
+    defaults: '{}',
+    parse: parseEditorOptions,
+    save: values => prefs.set(key, values),
+  });
+  const options = editor.getEditors()[0].options;
+  popup._contents.prepend($create('.advanced-options', [
+    $create('div', [hint, popup.codebox.getWrapperElement()]),
+    $create('div', [
+      $create('p', t('cm_currentEditorOptions')),
+      $create('pre', formatEditorOptions(options)),
+    ]),
+  ]));
+  popup.codebox.focus();
+  popup.codebox.refresh();
 }
