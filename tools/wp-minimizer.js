@@ -8,12 +8,11 @@ const {MV3, SRC} = require('./util');
 const rxContent = /apply/;
 const rxVendors = /beautify|codemirror|csslint|jsonlint|less|stylelint|stylus-lang|parserlib|webdav/;
 const rxMinified = RegExp(rxVendors.source + '|' + rxContent.source);
+const rxMinifiedJS = RegExp(`(${rxMinified.source}).*\\.js$`);
+const rxRedundantNesting = /(?<=[{};,])& (?=[a-z#.:>[])/g;
 const rxStrip = /\/\*[^*]*(?:\*(?!\/)[^*]*)*(?:\*\/|$)|'[^'\\]*(?:\\.[^\\']*)*('|$)|"[^"\\]*(?:\\.[^\\"]*)*("|$)|(\bfunction |\.)[$\w]+|\/\/.*/g;
 const rxId = /\b[$_a-z][$\w]*/gi;
-const reserved = [...new Set(
-  fs.globSync(SRC + '**/*.js', {exclude: ['{.*,_locales,content,css,icon,tools,vendor*}/']})
-    .flatMap(p => fs.readFileSync(p, 'utf8').replace(rxStrip, '').match(rxId) || [])
-)];
+
 const get = (own, opts, mangle = !own) => new rspack.SwcJsMinimizerRspackPlugin({
   ...opts,
   extractComments: false,
@@ -43,6 +42,23 @@ const get = (own, opts, mangle = !own) => new rspack.SwcJsMinimizerRspackPlugin(
   },
 });
 
+const beautifyFile = (type, str) => {
+  if (MV3 && type === 'css')
+    str = str.replace(rxRedundantNesting, '');
+  return jsBeautify[type](str, {
+    indent_size: 2,
+    newline_between_rules: false,
+    selector_separator: 'newline',
+  });
+};
+
+let reserved = new Set(
+  fs.globSync(SRC + '**/*.js', {exclude: ['{.*,_locales,content,css,icon,tools,vendor*}/']})
+    .flatMap(p => fs.readFileSync(p, 'utf8').replace(rxStrip, '').match(rxId) || [])
+);
+reserved.delete('onScriptComplete');
+reserved = [...reserved];
+
 module.exports = [
   new rspack.LightningCssMinimizerRspackPlugin(),
   get(true, {exclude: rxMinified}),
@@ -51,21 +67,23 @@ module.exports = [
   new class BeautifyPlugin {
     apply(compiler) {
       const {RawSource} = rspack.sources;
-      compiler.hooks.compilation.tap(this.constructor.name, compilation =>
+      compiler.hooks.compilation.tap(this.constructor.name, compilation => {
         compilation.hooks.processAssets.tap({
           name: this.constructor.name,
           stage: rspack.Compilation.PROCESS_ASSETS_STAGE_OPTIMIZE_SIZE + 1,
-        }, assets => Object.keys(assets).forEach(name =>
-          name.endsWith('.js') &&
-          !rxMinified.test(name) &&
-          compilation.updateAsset(name, new RawSource(
-            jsBeautify.js(assets[name].source() + '', {
-              indent_size: 2,
-              preserve_newlines: false,
-            })
-          ))
-        ))
-      );
+        }, assets => {
+          for (const name in assets) {
+            if (/\.(css|js)$/.test(name) && !rxMinifiedJS.test(name)) {
+              compilation.updateAsset(name, new RawSource(
+                beautifyFile(
+                  name.split('.').pop(),
+                  assets[name].source() + '',
+                ),
+              ));
+            }
+          }
+        });
+      });
     }
   }(),
 ];
