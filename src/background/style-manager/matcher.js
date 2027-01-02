@@ -32,19 +32,17 @@ function buildOverrideRe(text) {
  * @return {RegExp}
  */
 function compile(text) {
-  let re;
+  const key = typeof text === 'string' ? text : text[0];
+  let re = cache.get(key);
+  if (re) return re;
   try {
-    if (typeof text === 'string') {
-      re = new RegExp(text);
-    } else {
-      re = text;
-      text = text[0]; // use the whole string as a key for the cache map
-      re = new RegExp(re[1], re[2].replace(/[^iuv]/g, ''));
-    }
+    re = key === text
+      ? new RegExp(text)
+      : new RegExp(text[1], text[2].replace(/[^iuv]/g, ''));
   } catch {
     re = BAD_MATCHER;
   }
-  cache.set(text, re);
+  cache.set(key, re);
   if (!trimmed) {
     trimmed = new Set();
     setInterval(trimCache, 5 * 60e3);
@@ -79,7 +77,7 @@ function trimCache() {
   for (const key of cache.keys()) {
     trimmed.add(key);
     cache.delete(key);
-    if (--num) break;
+    if (!--num) break;
   }
 }
 
@@ -131,7 +129,7 @@ function urlMatchDomain(d) {
 
 /** @this {MatchQuery} */
 export function urlMatchOverride(e) {
-  return (cache.get(e) || compile(buildOverrideRe(e)))
+  return compile(buildOverrideRe(e))
     .test(this.urlWithoutParams ??= this.url.split(/[?#]/, 1)[0]);
 }
 
@@ -143,11 +141,11 @@ function urlMatchPrefix(p) {
 /** @this {MatchQuery} */
 function urlMatchRegexp(r) {
   return (!(this.isOwnPage ??= this.url.startsWith(ownRoot)) || EXT_RE.test(r)) &&
-    (cache.get(r) || compile(`^(${r})$`)).test(this.url);
+    compile(`^(${r})$`).test(this.url);
 }
 
 /** @this {MatchQuery} */
 function urlMatchRegexpSloppy(r) {
   return (!(this.isOwnPage ??= this.url.startsWith(ownRoot)) || EXT_RE.test(r)) &&
-    (cache.get(r) || compile(`^${r}$`)).test(this.url);
+    compile(`^${r}$`).test(this.url);
 }

@@ -56,3 +56,53 @@ describe('style inclusions/exclusions', () => {
     }
   });
 });
+
+describe('matcher cache', () => {
+  const {urlMatchOverride, urlMatchSection} =
+    require('../src/background/style-manager/matcher.js');
+  const url = 'https://example.com/';
+  const countCompiled = fn => {
+    const {RegExp} = globalThis;
+    let num = 0;
+    globalThis.RegExp = class extends RegExp {
+      constructor(...args) {
+        super(...args);
+        num++;
+      }
+    };
+    try {
+      fn();
+    } finally {
+      globalThis.RegExp = RegExp;
+    }
+    return num;
+  };
+  const matchOverride = rule => urlMatchOverride.call({url}, rule);
+  const matchRegexp = (...regexps) => urlMatchSection({url}, {code: 'a {}', regexps});
+
+  test('each expression is compiled once', () => {
+    for (const [name, num, fn] of [
+      ['regexp()', 1, () => assert.equal(matchRegexp('https://example\\.com/'), true)],
+      // both the strict and the sloppy expressions are tried
+      ['mismatched regexp()', 2, () => assert.equal(matchRegexp('https://foo\\.com/'), false)],
+      ['glob', 1, () => assert.equal(matchOverride('*://cached.example.com/*'), false)],
+      ['/regexp/', 1, () => assert.equal(matchOverride('/cached|example/'), true)],
+    ]) {
+      assert.equal(countCompiled(fn), num, `${name} first time`);
+      assert.equal(countCompiled(fn), 0, `${name} second time`);
+    }
+  });
+
+  test('strict and sloppy expressions are cached separately', () => {
+    for (let i = 0; i < 2; i++)
+      assert.equal(matchRegexp('https://example|foo'), 'sloppy');
+  });
+
+  test('a tenth of the cache is trimmed periodically', () => {
+    const rules = Array.from({length: 1000}, (_, i) => `/trim${i}/`);
+    rules.forEach(matchOverride);
+    mock.timers.tick(5 * 60e3);
+    const num = countCompiled(() => rules.forEach(matchOverride));
+    assert.ok(num > 80 && num <= 102, `${num} trimmed`);
+  });
+});
