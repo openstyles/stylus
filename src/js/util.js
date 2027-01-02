@@ -24,9 +24,9 @@ export const stringAsRegExp = (s, flags) => new RegExp(stringAsRegExpStr(s), fla
 export const tryURL = __.ENTRY && URL.parse || !__.MV3 && (url => {
   try { if (url) return new URL(url); } catch {}
 });
-/** like stringAsRegExpStr but non-escaped "*" is replaced with ".*" */
+/** like stringAsRegExpStr but non-escaped "*" (or "**") is replaced with ".*" */
 export const globAsRegExpStr = s => s.replace(/[{}()[\]\\.+*?^$|]/g, '\\$&')
-  .replace(/(^|[^\\])\\\*/g, '$1.*')
+  .replace(/(^|[^\\])(?:\\\*)+/g, '$1.*')
   .replace(/\\\\\\\*/g, '\\*');
 export const RX_MAYBE_REGEXP = /^\s*\/(.+?)\/([a-z]*)\s*$/;
 export const urlParams = __.ENTRY === true && new URLSearchParams(location.search);

@@ -49,6 +49,25 @@ describe('style inclusions/exclusions', () => {
     });
   });
 
+  test('** matches the same as *', () => {
+    check('https://example.com/**', {
+      'https://example.com/': true,
+      'https://example.com/a/b': true,
+      'https://example.org/a/b': false,
+    });
+    check('**example.com**', {
+      'https://example.com/a': true,
+      'https://example.org/a': false,
+    });
+  });
+
+  test('an escaped * matches only itself', () => {
+    check('https://example.com/a\\*', {
+      'https://example.com/a*': true,
+      'https://example.com/ab': false,
+    });
+  });
+
   test('regexp with g/y flag gives the same result each time', () => {
     for (const rule of ['/example/g', '/^https/y']) {
       for (let i = 0; i < 3; i++)
